@@ -34,3 +34,8 @@ htmlcov/
 # IDE local settings
 .idea/
 .vscode/
+
+# Python package build artifacts
+*.egg-info/
+build/
+dist/
