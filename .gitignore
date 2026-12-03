@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Large datasets and generated artifacts
+/data/
+/artifacts/
+/runs/
+/logs/
+
+# Trained model weights
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# IDE local settings
+.idea/
+.vscode/
