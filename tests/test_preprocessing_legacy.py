@@ -1,4 +1,8 @@
-"""Regression test against the original BHD preprocessing algorithm."""
+"""Regression against the repository's pre-validation direct-gamma v1 pipeline.
+
+Reference: Task 06 baseline, gamma exponent 0.85 and partial Gray World strength 0.5.
+This reference does not represent the historical inverse-gamma notebook.
+"""
 
 import cv2
 import numpy as np
@@ -8,7 +12,7 @@ from coral_reef.preprocessing.pipeline import preprocess_underwater
 
 
 def legacy_bhd_preprocessing(image: np.ndarray) -> np.ndarray:
-    """Reference implementation from the original BHD notebook."""
+    """Frozen repository direct-gamma v1 reference (exponent 0.85)."""
     denoised = cv2.bilateralFilter(image, d=9, sigmaColor=75, sigmaSpace=75)
 
     result = denoised.copy().astype(np.float32)

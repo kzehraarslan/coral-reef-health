@@ -58,3 +58,26 @@ directly in this Git repository.
 
 Project structure and reproducibility infrastructure are
 currently being established.
+
+### Validation environments
+
+Use Python 3.12 and an already configured environment:
+
+- Core validation requires the package's core dependencies and `dev` extra
+  (`.[dev]`). Demo-specific tests explicitly skip if Gradio is unavailable.
+- Full validation requires both `dev` and `demo` extras (`.[dev,demo]`).
+  Gradio must be available so all callback tests run.
+- Only a missing Gradio package permits a skip. Unexpected import failures in an
+  installed Gradio package or its dependencies remain test errors.
+
+Run from the repository root; `-rs` reports every skip reason:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+GRADIO_ANALYTICS_ENABLED=False HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
+python -B -m pytest -q -rs -p no:cacheprovider tests
+
+python -B -m ruff check --no-cache src/coral_reef/preprocessing/pipeline.py apps/demo/app.py tests
+```
+
+These commands validate an existing environment; they do not install dependencies.
