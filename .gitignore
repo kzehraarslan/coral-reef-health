@@ -39,3 +39,10 @@ htmlcov/
 *.egg-info/
 build/
 dist/
+
+# Web workspace (source, manifests and lockfiles remain reviewable)
+node_modules/
+.vite/
+coverage/
+*.tsbuildinfo
+.venv-web/

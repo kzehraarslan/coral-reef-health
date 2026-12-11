@@ -1,0 +1,137 @@
+import { useEffect, useReducer, useRef } from 'react';
+import { ApiError, requestImage } from './api.ts';
+import type { Action, ImageAsset } from './state.ts';
+import { initialState, workspaceReducer } from './state.ts';
+
+export function useWorkspace() {
+  const [state, dispatch] = useReducer(workspaceReducer, initialState);
+  const latest = useRef(initialState);
+  const sequence = useRef(0);
+  const pending = useRef<AbortController | null>(null);
+
+  // Synchronous event state prevents an input+Enter in the same browser turn
+  // from submitting the previous render's strength.
+  function send(action: Action) {
+    latest.current = workspaceReducer(latest.current, action);
+    dispatch(action);
+  }
+  function invalidate() {
+    pending.current?.abort();
+    pending.current = null;
+    sequence.current += 1;
+    return sequence.current;
+  }
+  useEffect(
+    () => () => {
+      pending.current?.abort();
+    },
+    [],
+  );
+  const sourceUrl = state.source?.url;
+  const resultUrl = state.result?.url;
+  useEffect(
+    () => () => {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+    },
+    [sourceUrl],
+  );
+  useEffect(
+    () => () => {
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+    },
+    [resultUrl],
+  );
+
+  async function beginUpload(getFile: (signal: AbortSignal) => Promise<File>) {
+    const id = invalidate();
+    const controller = new AbortController();
+    pending.current = controller;
+    send({ type: 'upload', id });
+    try {
+      const file = await getFile(controller.signal);
+      if (id !== sequence.current || controller.signal.aborted) return;
+      const response = await requestImage(
+        'prepare',
+        file,
+        latest.current.strength,
+        controller.signal,
+      );
+      if (id !== sequence.current || controller.signal.aborted) return;
+      const source: ImageAsset = {
+        ...response,
+        name: file.name,
+        url: URL.createObjectURL(response.blob),
+      };
+      send({ type: 'loaded', id, source });
+    } catch (error) {
+      if (id !== sequence.current || controller.signal.aborted) return;
+      send({
+        type: 'failed',
+        id,
+        message:
+          error instanceof ApiError ? error.message : new ApiError('invalid_response').message,
+      });
+    } finally {
+      if (id === sequence.current) pending.current = null;
+    }
+  }
+
+  function upload(file: File) {
+    return beginUpload(async () => file);
+  }
+  function uploadSample() {
+    return beginUpload(async (signal) => {
+      const response = await fetch('/assets/original.png', { signal, cache: 'force-cache' });
+      if (!response.ok) throw new ApiError('invalid_response');
+      return new File([await response.blob()], 'mercan-ornegi.png', { type: 'image/png' });
+    });
+  }
+
+  async function process() {
+    const current = latest.current;
+    if (!current.source || current.phase === 'processing') return;
+    const id = invalidate();
+    const controller = new AbortController();
+    pending.current = controller;
+    send({ type: 'process', id });
+    try {
+      const response = await requestImage(
+        'enhance',
+        current.source.blob,
+        current.strength,
+        controller.signal,
+      );
+      if (id !== sequence.current || controller.signal.aborted) return;
+      if (response.width !== current.source.width || response.height !== current.source.height)
+        throw new ApiError('invalid_response');
+      const result: ImageAsset = {
+        ...response,
+        name: 'aquaenhance.png',
+        url: URL.createObjectURL(response.blob),
+      };
+      send({ type: 'processed', id, result });
+    } catch (error) {
+      if (id !== sequence.current || controller.signal.aborted) return;
+      send({
+        type: 'failed',
+        id,
+        message:
+          error instanceof ApiError ? error.message : new ApiError('invalid_response').message,
+      });
+    } finally {
+      if (id === sequence.current) pending.current = null;
+    }
+  }
+  function setStrength(value: number) {
+    if (!Number.isFinite(value) || value < 0 || value > 1 || value === latest.current.strength)
+      return;
+    send({ type: 'parameter', id: invalidate(), value });
+  }
+  function reset() {
+    send({ type: 'reset', id: invalidate() });
+  }
+  function clear() {
+    send({ type: 'clear', id: invalidate() });
+  }
+  return { state, upload, uploadSample, process, setStrength, reset, clear };
+}

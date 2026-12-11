@@ -1,0 +1,102 @@
+export const DEFAULT_STRENGTH = 0.5;
+export const MAX_UPLOAD_BYTES = 40 * 1024 * 1024;
+export const MAX_PIXELS = 12_000_000;
+
+export type ImageAsset = {
+  blob: Blob;
+  url: string;
+  width: number;
+  height: number;
+  name: string;
+};
+export type Phase = 'empty' | 'uploading' | 'ready' | 'processing' | 'done' | 'changed' | 'error';
+export type WorkspaceState = {
+  phase: Phase;
+  requestId: number;
+  source: ImageAsset | null;
+  result: ImageAsset | null;
+  strength: number;
+  error: string | null;
+};
+export const initialState: WorkspaceState = {
+  phase: 'empty',
+  requestId: 0,
+  source: null,
+  result: null,
+  strength: DEFAULT_STRENGTH,
+  error: null,
+};
+export type Action =
+  | { type: 'upload'; id: number }
+  | { type: 'loaded'; id: number; source: ImageAsset }
+  | { type: 'process'; id: number }
+  | { type: 'processed'; id: number; result: ImageAsset }
+  | { type: 'failed'; id: number; message: string }
+  | { type: 'parameter'; id: number; value: number }
+  | { type: 'reset'; id: number }
+  | { type: 'clear'; id: number };
+
+export function workspaceReducer(state: WorkspaceState, action: Action): WorkspaceState {
+  if (action.id < state.requestId) return state;
+  switch (action.type) {
+    case 'upload':
+      return {
+        ...initialState,
+        strength: state.strength,
+        phase: 'uploading',
+        requestId: action.id,
+      };
+    case 'loaded':
+      if (action.id !== state.requestId || state.phase !== 'uploading') return state;
+      return { ...state, source: action.source, phase: 'ready', error: null };
+    case 'process':
+      if (!state.source) return state;
+      return { ...state, requestId: action.id, result: null, phase: 'processing', error: null };
+    case 'processed':
+      if (action.id !== state.requestId || state.phase !== 'processing') return state;
+      return { ...state, result: action.result, phase: 'done', error: null };
+    case 'failed':
+      if (action.id !== state.requestId) return state;
+      return { ...state, result: null, phase: 'error', error: action.message };
+    case 'parameter':
+      if (!Number.isFinite(action.value) || action.value < 0 || action.value > 1) return state;
+      return {
+        ...state,
+        requestId: action.id,
+        strength: action.value,
+        result: null,
+        phase: state.source ? 'changed' : 'empty',
+        error: null,
+      };
+    case 'reset':
+      return {
+        ...state,
+        requestId: action.id,
+        strength: DEFAULT_STRENGTH,
+        result: null,
+        phase: state.source ? 'ready' : 'empty',
+        error: null,
+      };
+    case 'clear':
+      return { ...initialState, requestId: action.id };
+  }
+}
+
+export function statusMessage(state: WorkspaceState): string {
+  switch (state.phase) {
+    case 'empty':
+      return '';
+    case 'uploading':
+      return 'Fotoğraf yükleniyor ve doğrulanıyor…';
+    case 'ready':
+      return 'Fotoğraf hazır. İyileştirmeyi başlatabilirsiniz.';
+    case 'processing':
+      return 'Görüntü işleniyor…';
+    case 'done':
+      return 'İşlem tamamlandı. Tam çözünürlüklü PNG hazır.';
+    case 'changed':
+      return 'Ayar değişti. Yeni sonucu görmek için görüntüyü iyileştirin.';
+    case 'error':
+      return state.error ?? 'İşlem tamamlanamadı.';
+  }
+}

@@ -20,8 +20,14 @@ where = ["src"]
 dev = [
     "pytest>=8",
     "ruff>=0.9",
+    "httpx>=0.29,<0.30",
 ]
 demo = ["gradio==6.33.0"]
+api = [
+    "fastapi>=0.165,<0.166",
+    "uvicorn>=0.55,<0.56",
+    "pillow>=13,<14",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
