@@ -218,6 +218,10 @@ export default function App() {
                       </button>
                     ))}
                   </div>
+                  <p style={{ fontSize: '11px', lineHeight: 1.5, color: '#cbe8ee', margin: '10px 0 0' }}>
+                    Kaynak: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>BHD Corals — Sonain Jamil</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>CC BY 4.0</a>
+                    {' · PNG biçimine dönüştürülmüştür.'}
+                  </p>
                 </div>
               </div>
               <div className="upload-pod glass" aria-busy={loading}>
@@ -529,7 +533,7 @@ export default function App() {
             kullanabilirsiniz.
           </p>
           <p>
-            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek mercan fotoğrafları yöntemin görsel olarak denenmesi içindir.
+            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek mercan fotoğrafları yöntemin görsel olarak denenmesi içindir. Kaynak: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil</a> (Bleached), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir.
             Seçilen veya yüklenen görüntüler işleme servisine gönderilir.
           </p>
         </Modal>
