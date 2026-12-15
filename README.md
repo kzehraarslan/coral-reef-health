@@ -2,15 +2,18 @@
 
 **Su Altı Görüntülerinin İyileştirilmesi ve Mercan Resifi Sağlığının Derin Öğrenme ile Sınıflandırılması**
 
-BIL401 bireysel akademik projesi. AquaEnhance, yerel görüntü işleme uygulaması ile görüntü iyileştirme ve mercan beyazlaşması araştırmalarını aynı depoda, ayrı sorumluluklarla bir araya getirir. **Final hedefi 10 Ocak 2027'dir.** Hedef takvim, gerçekleşmiş çalışma veya resmî BIL402 onayı anlamına gelmez.
+AquaEnhance, su altı görüntülerinin renk ve kontrast iyileştirmesi ile mercan beyazlaşmasının farklı veri kaynaklarında sınıflandırılması üzerine bir bilgisayar mühendisliği araştırma projesidir.
 
-## Güncel durum — 15 Aralık 2026
+**[Proje tanıtımı](https://kzehraarslan.github.io/coral-reef-health/) · [Canlı uygulama](https://aquaenhance.onrender.com/) · [İş paketleri](https://github.com/kzehraarslan/coral-reef-health/issues?q=is%3Aissue)**
 
-- V1 React/TypeScript arayüzü ve FastAPI servisi yerelde uygulanmıştır. Kaynak temeli: `f05e87ed5223df30332dbaf9068c6bf911acca1a`.
-- 45 çıktı temizlenmiş notebook ve 18 deney raporundan 77 seçilmiş kanıt dosyası entegre edilmiştir.
-- Adaptif RF/A05/M2C araştırması kayıtlıdır; **V2 servis/arayüz entegrasyonu yapılmamıştır**.
-- Hibrit mimarinin tutarlı üstünlüğü ve yeni bağımsız dış kaynak doğrulaması gösterilmemiştir.
-- Bu teslim yereldir. GitHub remote, gerçek Issues ve canlı site URL'si yapılandırılmadan yayın/teslim tamamlandı denemez.
+Kahramanmaraş Sütçü İmam Üniversitesi — Bilgisayar Mühendisliği, BIL401.
+
+## Güncel durum
+
+- V1 görüntü iyileştirme uygulaması React/TypeScript ve FastAPI ile geliştirilmiş ve Render üzerinde yayımlanmıştır.
+- 45 araştırma notebooku ve 77 seçilmiş deney kanıtı, araştırma sonuçlarının izlenebilirliğini sağlar.
+- Adaptif RF/A05/M2C yaklaşımı deneysel olarak değerlendirilmiştir. Servis entegrasyonu sonraki geliştirme aşamasındadır.
+- Çok kaynaklı ikili sınıflandırma ve mimari ablasyon deneyleri tamamlanmıştır. Yeni bağımsız dış kaynak doğrulaması planlanmaktadır.
 
 ## Mimari
 
@@ -22,14 +25,14 @@ BIL401 bireysel akademik projesi. AquaEnhance, yerel görüntü işleme uygulama
 | `apps/demo/` | Korunan Gradio V1 referansı |
 | `research/` | Tarihsel notebooklar, dışa aktarılmış deney kanıtları ve hash manifestleri |
 | `site/` | Uygulamadan bağımsız, yalnız izin verilen statik tanıtım dosyaları |
-| `project-management/` | Ana rapor Tablo 10 ile eşleşen WP1–WP8 ve yerel Issues taslakları |
+| `project-management/` | WP1–WP8 iş paketleri ve proje takvimi |
 | `scripts/`, `tests/` | Kanıt, yayın kapsamı ve kaynak arşivi kontrolleri |
 
 V1 sırası: bilateral filtre (9, 75/75) → kısmi Gray World (0,5) → **doğrudan gamma 0,85** → LAB-L CLAHE (2, 8×8). Tarihsel inverse-gamma sürümüyle eşdeğerlik iddia edilmez. Görüntüleme ölçeği işlem/çıktı çözünürlüğünü değiştirmez.
 
 ## Kurulum
 
-Python **3.12**, Node.js **24** ve npm **10** kullanın. Yeni kurulumlar proje yönetişimine göre yetkilendirilmelidir. Aşağıdakiler yeniden üretim yönergeleridir; notebooklar otomatik çalıştırılmaz.
+Python **3.12**, Node.js **24** ve npm **10** kullanın. Aşağıdaki komutlar yerel web uygulamasının kurulumuna yöneliktir.
 
 ~~~sh
 python3.12 -m venv .venv-web
@@ -55,7 +58,10 @@ Web build hazırsa `http://127.0.0.1:8000` adresini açın. Frontend geliştirme
 
 8 bit PNG/JPEG yükleyin (**12 MP / 40 MiB**), beyaz dengesini ayarlayıp işlemi başlatın. Yan yana/kaydırmalı karşılaştırma, nötr çevre, büyütme, sıfırlama ve gerçek tam çözünürlüklü PNG indirme uygulanmıştır. Sentetik örnek de gerçek API'den geçer. 16 bit ve animasyonlu PNG reddedilir; alfa beyazla birleştirilir, EXIF yönü uygulanır, ICC renk kalibrasyonu yapılmaz. Yerel Gradio referansı: `PYTHONPATH=src python -B apps/demo/app.py`.
 
-Bağımsız tanıtım sitesi: `python -m http.server 8765 --bind 127.0.0.1 --directory site`. Yalnız `site/` yayın kapsamına alınabilir; `docs/`, `research/` veya repository kökü statik site olarak sunulmamalıdır.
+### Canlı dağıtım
+
+- Akademik tanıtım sitesi: [`gh-pages`](https://github.com/kzehraarslan/coral-reef-health/tree/gh-pages) dalı, GitHub Pages.
+- V1 web uygulaması: [`deploy/render`](https://github.com/kzehraarslan/coral-reef-health/tree/deploy/render) dalı, Render. Canlı demo 2 MP / 8 MiB sınırına sahiptir; ücretsiz sunucu ilk istekte gecikmeli açılabilir. Dağıtım yapılandırması için [Render dokümantasyonu](https://github.com/kzehraarslan/coral-reef-health/blob/deploy/render/docs/RENDER.md).
 
 ## Veri kaynakları ve etiketler
 
@@ -72,7 +78,7 @@ Ham veri, gerçek split manifestleri, model ağırlıkları ve özel akademik PD
 
 ## Kayıtlı araştırma sonuçları
 
-Bu tablo **dışa aktarılmış sonuçları** özetler; bu teslimde yeniden eğitim/deney yapılmamıştır.
+Aşağıdaki tablo kayıtlı deney sonuçlarını özetler.
 
 | Protokol | Kayıtlı bulgu | Kanıt |
 | --- | --- | --- |
@@ -81,7 +87,7 @@ Bu tablo **dışa aktarılmış sonuçları** özetler; bu teslimde yeniden eği
 | Tayrona ilk kaynak dışı değerlendirme | 504 fotoğraf / 725 patch; EfficientNet BA **%71,88** | `research/evidence/tayrona_initial/` |
 | Son mimari ablasyon | BHD/NOAA validation; Tayrona keşifsel. Hibritin tutarlı üstünlüğü yok | `research/evidence/architecture/` |
 
-Mimari karşılaştırma (üç seed BA %, **test tablosuyla birleştirilmemeli**):
+Mimari karşılaştırma (üç seed ortalaması, dengeli doğruluk %):
 
 | Mimari | BHD validation | NOAA validation | Tayrona keşifsel |
 | --- | ---: | ---: | ---: |
@@ -98,9 +104,16 @@ UIEB referansları fiziksel renk doğruluğu değildir. Hash/pHash gruplama saha
 
 Paket seçilmiş özetleri içerir; tüm örnek tahminleri, checkpoint'ler ve ham manifestler mevcut değildir. Hash eşleşmesi dosya bütünlüğünü doğrular, deneyin bağımsız yeniden üretimini veya dış doğruluğunu değil. Görüntü kalitesindeki kazanım sınıflandırma kazanımı anlamına gelmez. Uygulama biyolojik teşhis aracı değildir.
 
-## İş planı ve kabul
+## Yol haritası
 
-[İş paketleri](project-management/ISSUES.md) son onaylanan ana raporun Tablo 10 planını izler. WP6: 16–23 Aralık adaptif servis; WP7: 24–31 Aralık sistem entegrasyonu/test; WP8: 1–10 Ocak son doğrulama/rapor. Bunlar **plan**; bu teslim V2 geliştirmesini başlatmaz. Danışman görüşmesi ve konu onayı kullanıcı tarafından tamamlandı olarak bildirilmiştir; resmî belge varsayılmaz.
+[GitHub Issues](https://github.com/kzehraarslan/coral-reef-health/issues?q=is%3Aissue) üzerinden takip edilen hedef çalışma takvimi:
+
+| İş paketi | Hedef dönem | Durum |
+| --- | --- | --- |
+| WP1–WP5: Problem, çözüm, algoritma, deney tasarımı ve V1 prototipi | Ekim – 15 Aralık 2026 | Tamamlandı |
+| WP6: Adaptif servis entegrasyonu | 16–23 Aralık 2026 | Planlandı |
+| WP7: Sistem entegrasyonu ve test | 24–31 Aralık 2026 | Planlandı |
+| WP8: Son doğrulama ve raporlama | 1–10 Ocak 2027 | Planlandı |
 
 ## Doğrulama ve kaynak teslimi
 
@@ -120,4 +133,4 @@ python -B scripts/prepare_site.py /tmp/aquaenhance-site-preview
 
 Son temiz commit için `python -B scripts/export_bil401_submission.py ../BIL401_Kaynak_Kod_Son_Teslim.zip` kullanın. Hedef yeni ve depo dışında olmalı; ZIP **20.000.000 bayttan küçük**, son commit'e bağlı ve güvenlik kontrolünden geçmiş olmalıdır. Bu arşiv kaynakları içerir, tam veri/model ortamını değil.
 
-[Dağıtım sınırları](docs/DISTRIBUTION.md), [araştırma envanteri](research/README.md), [API sözleşmesi](docs/API.md), [web kullanımı](docs/WEB_APP.md). Gerçek remote/Issues/Pages URL'si doğrulanmadan bağlantı uydurulmaz. Kamuya açık yayın, mevcut Git geçmişi ve varlık hakları için ayrıca değerlendirme gerektirir; bu görev push/merge/yayın yetkisi vermez.
+[Dağıtım sınırları](docs/DISTRIBUTION.md), [araştırma envanteri](research/README.md), [API sözleşmesi](docs/API.md), [web kullanımı](docs/WEB_APP.md).
