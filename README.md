@@ -1,197 +1,123 @@
-# Coral Reef Health Analysis
+# AquaEnhance
 
-A research-oriented computer vision project focused on underwater
-image enhancement and coral reef analysis using classical machine
-learning and deep learning techniques.
+**Su Altı Görüntülerinin İyileştirilmesi ve Mercan Resifi Sağlığının Derin Öğrenme ile Sınıflandırılması**
 
-## Project Objectives
+BIL401 bireysel akademik projesi. AquaEnhance, yerel görüntü işleme uygulaması ile görüntü iyileştirme ve mercan beyazlaşması araştırmalarını aynı depoda, ayrı sorumluluklarla bir araya getirir. **Final hedefi 10 Ocak 2027'dir.** Hedef takvim, gerçekleşmiş çalışma veya resmî BIL402 onayı anlamına gelmez.
 
-- Develop reproducible underwater image enhancement pipelines.
-- Investigate linear algebra and classical machine learning methods.
-- Evaluate CNN and CNN-Transformer classification architectures.
-- Analyze the impact of preprocessing on model performance.
-- Build a web application for underwater image enhancement.
-- Support scientific research through reproducible experiments.
+## Güncel durum — 15 Aralık 2026
 
-## Datasets
+- V1 React/TypeScript arayüzü ve FastAPI servisi yerelde uygulanmıştır. Kaynak temeli: `f05e87ed5223df30332dbaf9068c6bf911acca1a`.
+- 45 çıktı temizlenmiş notebook ve 18 deney raporundan 77 seçilmiş kanıt dosyası entegre edilmiştir.
+- Adaptif RF/A05/M2C araştırması kayıtlıdır; **V2 servis/arayüz entegrasyonu yapılmamıştır**.
+- Hibrit mimarinin tutarlı üstünlüğü ve yeni bağımsız dış kaynak doğrulaması gösterilmemiştir.
+- Bu teslim yereldir. GitHub remote, gerçek Issues ve canlı site URL'si yapılandırılmadan yayın/teslim tamamlandı denemez.
 
-### BHD Corals
-Used for coral health classification:
-- Healthy
-- Bleached
-- Dead
+## Mimari
 
-### ReefNet RSG
-Used for benthic and reef substrate classification.
+| Bileşen | Sorumluluk |
+| --- | --- |
+| `src/coral_reef/preprocessing/` | Arayüzden bağımsız RGB uint8 bilimsel V1 işlem zinciri |
+| `src/coral_reef/api/` | İçerik doğrulama, sınırlı işçi, timeout/iptal, geçici kaynak temizliği |
+| `apps/web/` | React/TypeScript/Vite; gerçek API, yükleme, karşılaştırma, beyaz dengesi ve PNG indirme |
+| `apps/demo/` | Korunan Gradio V1 referansı |
+| `research/` | Tarihsel notebooklar, dışa aktarılmış deney kanıtları ve hash manifestleri |
+| `site/` | Uygulamadan bağımsız, yalnız izin verilen statik tanıtım dosyaları |
+| `project-management/` | Ana rapor Tablo 10 ile eşleşen WP1–WP8 ve yerel Issues taslakları |
+| `scripts/`, `tests/` | Kanıt, yayın kapsamı ve kaynak arşivi kontrolleri |
 
-Note: ReefNet's original labels are not directly equivalent to
-Healthy, Bleached, and Dead health categories.
+V1 sırası: bilateral filtre (9, 75/75) → kısmi Gray World (0,5) → **doğrudan gamma 0,85** → LAB-L CLAHE (2, 8×8). Tarihsel inverse-gamma sürümüyle eşdeğerlik iddia edilmez. Görüntüleme ölçeği işlem/çıktı çözünürlüğünü değiştirmez.
 
-## Repository Structure
+## Kurulum
 
-- `src/coral_reef/` - Core image processing and machine learning code
-- `apps/` - Web application
-- `configs/` - Experiment configurations
-- `scripts/` - Reproducible execution scripts
-- `tests/` - Automated tests
-- `notebooks/` - Research notebooks
-- `docs/` - Technical documentation
-- `paper/` - Scientific manuscript and supporting materials
+Python **3.12**, Node.js **24** ve npm **10** kullanın. Yeni kurulumlar proje yönetişimine göre yetkilendirilmelidir. Aşağıdakiler yeniden üretim yönergeleridir; notebooklar otomatik çalıştırılmaz.
 
-## Current Status
+~~~sh
+python3.12 -m venv .venv-web
+source .venv-web/bin/activate
+python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-web-macos-arm64-py312.lock
+PYTHONPATH=src python -c "import coral_reef; print(coral_reef.__file__)"
+cd apps/web
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+~~~
 
-The repository is undergoing reconstruction and consolidation
-of previous research experiments.
+Python lockfile **macOS arm64 / Python 3.12** ortamına özgüdür; başka platforma aynı kilidin uygun olduğu varsayılmamalıdır. Paket bağımlılık sözleşmesi `pyproject.toml` içindedir: `dev`, `demo`, `api` ekleri korunur; `test` araştırma kesitinin pytest kurulum adlarıyla uyumluluk sağlar. Kilitli ortam Gradio dahil tam doğrulamayı destekler. Notebookların Colab araştırma ortamı ayrı ve daha geniştir; bu web lockfile'ı tüm notebook bağımlılıklarını kapsamaz.
 
-Existing experimental results and checkpoints will be audited
-before being integrated into the new codebase.
+## Kullanım
 
-## Research Integrity
+Repository kökünde, etkin ortamla:
 
-Experimental results must be traceable to their datasets,
-configurations, model checkpoints, and evaluation procedures.
+~~~sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python -B -m uvicorn coral_reef.api.app:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concurrency 8 --timeout-keep-alive 5 --no-access-log
+~~~
 
-Large datasets, model weights, and credentials are not stored
-directly in this Git repository.
+Web build hazırsa `http://127.0.0.1:8000` adresini açın. Frontend geliştirmesi için ayrı terminalde `cd apps/web && npm run dev`; Vite yalnız `127.0.0.1:5173` üzerinde çalışır ve API'ye proxy yapar.
 
-## Development
+8 bit PNG/JPEG yükleyin (**12 MP / 40 MiB**), beyaz dengesini ayarlayıp işlemi başlatın. Yan yana/kaydırmalı karşılaştırma, nötr çevre, büyütme, sıfırlama ve gerçek tam çözünürlüklü PNG indirme uygulanmıştır. Sentetik örnek de gerçek API'den geçer. 16 bit ve animasyonlu PNG reddedilir; alfa beyazla birleştirilir, EXIF yönü uygulanır, ICC renk kalibrasyonu yapılmaz. Yerel Gradio referansı: `PYTHONPATH=src python -B apps/demo/app.py`.
 
-Project structure and reproducibility infrastructure are
-currently being established.
+Bağımsız tanıtım sitesi: `python -m http.server 8765 --bind 127.0.0.1 --directory site`. Yalnız `site/` yayın kapsamına alınabilir; `docs/`, `research/` veya repository kökü statik site olarak sunulmamalıdır.
 
-### Validation environments
+## Veri kaynakları ve etiketler
 
-Use Python 3.12 and an already configured environment:
+| Kaynak | Görev / erişim |
+| --- | --- |
+| [UIEB](https://li-chongyi.github.io/proj_benchmark.html) | Raw/reference eşleşmeleri; referansa göre görüntü kalitesi |
+| [BHD Corals](https://www.kaggle.com/datasets/sonainjamil/bhd-corals) | Tarihsel healthy/bleached/dead; ikili deneyde dead hariç |
+| [NOAA](https://huggingface.co/datasets/NMFS-OSI/NOAA-PIFSC-ESD-CORAL-Bleaching-Dataset) | Beyazlaşma; kayıtlı revizyon `8175d66ef0346795ace415b8b3950ee612ae1463` |
+| [Tayrona / MariMap](https://huggingface.co/datasets/marimap/marine-data) | Bleached/non-bleached patch; revizyon `34a3d74894f34701b942301ad262003317e5b075` |
+| [ReefNet](https://huggingface.co/datasets/ReefNet/ReefNet-1.0) | RSG bentik/taksonomik sınıflar; sağlık sınıfı değildir |
+| [AIMS](https://doi.org/10.25845/283c-qj93) | Anotasyon erişimi kayıtlı; görüntü kohortu oluşturulmamış |
 
-- Core validation requires the package's core dependencies and `dev` extra
-  (`.[dev]`). Demo-specific tests explicitly skip if Gradio is unavailable.
-- Full validation requires both `dev` and `demo` extras (`.[dev,demo]`).
-  Gradio must be available so all callback tests run.
-- Only a missing Gradio package permits a skip. Unexpected import failures in an
-  installed Gradio package or its dependencies remain test errors.
+Ham veri, gerçek split manifestleri, model ağırlıkları ve özel akademik PDF'ler dağıtılmaz. Kullanım koşulları ilgili sağlayıcıdan doğrulanmalıdır; bağlantı bulunması indirme/yayın yetkisi değildir.
 
-Run from the repository root; `-rs` reports every skip reason:
+## Kayıtlı araştırma sonuçları
 
-```sh
-PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
-GRADIO_ANALYTICS_ENABLED=False HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
-python -B -m pytest -q -rs -p no:cacheprovider tests
+Bu tablo **dışa aktarılmış sonuçları** özetler; bu teslimde yeniden eğitim/deney yapılmamıştır.
 
-python -B -m ruff check --no-cache src apps/demo/app.py tests
-```
+| Protokol | Kayıtlı bulgu | Kanıt |
+| --- | --- | --- |
+| UIEB dondurulmuş test, 133 çift | RF SSIM **0,8525**; A15 **0,7249**; A05 **0,8401**; M2C **0,8464** | `research/evidence/uieb_final/` |
+| BHD/NOAA ikili MIXED, üç seed | Tarihsel test BA **%99,50 / %88,72** | `research/evidence/binary_test/` |
+| Tayrona ilk kaynak dışı değerlendirme | 504 fotoğraf / 725 patch; EfficientNet BA **%71,88** | `research/evidence/tayrona_initial/` |
+| Son mimari ablasyon | BHD/NOAA validation; Tayrona keşifsel. Hibritin tutarlı üstünlüğü yok | `research/evidence/architecture/` |
 
-These commands validate an existing environment; they do not install dependencies.
+Mimari karşılaştırma (üç seed BA %, **test tablosuyla birleştirilmemeli**):
 
+| Mimari | BHD validation | NOAA validation | Tayrona keşifsel |
+| --- | ---: | ---: | ---: |
+| EfficientNet-B3 | 99,83 | 86,80 | 71,88 |
+| Swin-Tiny | 99,49 | 87,81 | 68,50 |
+| Concatenation | 98,81 | 86,16 | 69,31 |
+| Cross-Attention | 99,15 | 85,98 | 71,59 |
 
-## AquaEnhance V1 local workspace
+Photometric, MixStyle, eşik ve SupCon denemeleri sınanan konfigürasyonlarda devam kriterini karşılamadı; başarılı genellenebilirlik çözümleri olarak sunulmaz.
 
-AquaEnhance provides side-by-side source and processed previews, actual image
-dimensions, explicit processing, adjustable white balance, parameter reset, and
-lossless PNG export. Uploading or clearing a source, changing white balance, or
-resetting parameters invalidates the previous result and download.
+## Bilimsel sınırlılıklar
 
-The interface uses Turkish terminology. PNG and JPEG uploads are supported, with
-a maximum decoded image size of 12,000,000 pixels. The RGB uint8 processing
-contract and existing validation remain unchanged.
+UIEB referansları fiziksel renk doğruluğu değildir. Hash/pHash gruplama saha/sahne bağımsızlığını garanti etmez. BHD/NOAA tarihsel testleri yeniden kullanılmıştır; MIXED her iki alanı eğitimde görmüştür. Tayrona ilk değerlendirmeden sonra araştırmayı yönlendirdiğinden sonraki sonuçları bağımsız final test değildir. Yüksek saflıklı patch seçimi, fotoğraf içi bağımlılık ve yalnız üç sabit seed genellemeyi sınırlar. **Non-bleached genel sağlık değildir.**
 
-The classical pipeline is bilateral filtering (diameter 9, sigma 75/75), partial
-Gray World white balance (default strength 0.5), direct-gamma correction (0.85),
-and LAB-L CLAHE (clip limit 2, 8 x 8 grid), in that order. This is a software
-workspace, not a coral classifier or a physically validated restoration model.
-Regression equality does not demonstrate image-quality or classification gains.
+Paket seçilmiş özetleri içerir; tüm örnek tahminleri, checkpoint'ler ve ham manifestler mevcut değildir. Hash eşleşmesi dosya bütünlüğünü doğrular, deneyin bağımsız yeniden üretimini veya dış doğruluğunu değil. Görüntü kalitesindeki kazanım sınıflandırma kazanımı anlamına gelmez. Uygulama biyolojik teşhis aracı değildir.
 
-### Ocean interface
+## İş planı ve kabul
 
-The approved local ocean environment is preserved. Original and enhanced images
-use transparent viewing areas, with balanced visual scaling and no decorative
-image filters, opacity changes, rounded-corner cropping, or color overlays.
-CSS enlargement is display-only: processing and exported PNG dimensions remain
-those of the input. A transparent surround can influence perceived colors;
-use a neutral viewer when assessing scientific color accuracy.
+[İş paketleri](project-management/ISSUES.md) son onaylanan ana raporun Tablo 10 planını izler. WP6: 16–23 Aralık adaptif servis; WP7: 24–31 Aralık sistem entegrasyonu/test; WP8: 1–10 Ocak son doğrulama/rapor. Bunlar **plan**; bu teslim V2 geliştirmesini başlatmaz. Danışman görüşmesi ve konu onayı kullanıcı tarafından tamamlandı olarak bildirilmiştir; resmî belge varsayılmaz.
 
-Before upload, the interface shows one centered glass upload area; the comparison
-panels and processing controls appear after an image is loaded. Labels and
-dimensions sit next to their photograph, with native image tools inside the same
-group. At a 1440 x 900 viewport, a square preview targets 520 x 520 CSS pixels;
-the actual image element is measured during browser validation. This remains
-display enlargement, not super-resolution.
+## Doğrulama ve kaynak teslimi
 
-Custom HTML components use the documented `--block-padding` variable to remove
-framework spacing. The frosted control surface uses selective blur and a lighter
-tint; image ancestors remain transparent and unfiltered.
-
-The control surface uses selective glass styling, pill-shaped actions, a native
-keyboard-operable white balance input, visible focus, and reduced-motion rules.
-The empty upload surface and empty result message reflect actual image state.
-No fabricated example result is displayed.
-
-The scenic asset is `apps/demo/assets/ocean-environment-v1.webp` (1586 x 992,
-233,376 bytes). Its existing
-[provenance and rights record](apps/demo/assets/PROVENANCE.md) is preserved.
-The original code-native favicon and wordmark symbol are documented in
-[interface asset construction](apps/demo/assets/INTERFACE_ASSETS.md).
-
-The implementation retains Gradio's public components and event APIs.
-Documented `container`, `show_label`, HTML presentation, launch CSS/JS, and
-favicon options remove default framing. Application-owned IDs and standard
-native-element selectors scope the stylesheet; CSS `:has()` reflects whether
-an actual preview image exists. Use a current browser with `:has()` and
-`backdrop-filter` support for the full visual treatment.
-
-`apps/demo/workspace.js` observes file-drag events for visual feedback and reads
-natural source dimensions after image load. It writes a display-only aspect-ratio
-variable on the owned workspace so square, landscape, and portrait photo groups
-retain matching labels, image bounds, and metadata. It does not intercept upload
-handling, manipulate framework state, or change image data. No external fonts,
-remote assets, animation libraries, or runtime dependencies were added.
-Native Gradio image tooltips may still use framework-provided English text.
-
-Only the background file is added to the launch file allowlist. The favicon
-uses Gradio's dedicated favicon route. Missing scenery fails explicitly.
-Optional frontend feedback validation uses the existing Node runtime:
-
-```sh
-node --check apps/demo/workspace.js
+~~~sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python -B -m pytest -q -rs -p no:cacheprovider tests
+python -B -m ruff check --no-cache .
 node --test tests/test_workspace_drag.cjs
-```
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+npm run build
+cd ../..
+python -B scripts/verify_bil401.py
+python -B scripts/prepare_site.py /tmp/aquaenhance-site-preview
+~~~
 
-Node is not required to run the Python application; these checks install nothing.
+Son temiz commit için `python -B scripts/export_bil401_submission.py ../BIL401_Kaynak_Kod_Son_Teslim.zip` kullanın. Hedef yeni ve depo dışında olmalı; ZIP **20.000.000 bayttan küçük**, son commit'e bağlı ve güvenlik kontrolünden geçmiş olmalıdır. Bu arşiv kaynakları içerir, tam veri/model ortamını değil.
 
-### Launch
-
-From this checkout's root, use Python 3.12 in an existing environment containing
-the core and demo dependencies. Explicitly select this checkout's package when
-sharing an environment with another worktree:
-
-```sh
-PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONPATH="$PWD/src" \
-GRADIO_ANALYTICS_ENABLED=False HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
-python -B apps/demo/app.py
-```
-
-Open http://127.0.0.1:7860 locally. The launcher binds to loopback only, disables
-public sharing and analytics, uses local fonts, and does not open a browser
-automatically. Stop it with Ctrl+C. No public tunnel or deployment is configured.
-
-PNG downloads use Gradio's temporary cache; source files are not overwritten.
-The application configures hourly cleanup of cache entries older than one hour.
-Session state is local and is not a persistent image library. A reset restores
-white balance to 0.5, retains the source, and requires explicit reprocessing.
-
-Reusable image metadata and PNG encoding live in `src/coral_reef/workspace.py`.
-Presentation and Gradio event orchestration stay in `apps/demo/app.py`, with
-styles in `apps/demo/workspace.css`. The preprocessing package is independent
-of Gradio. Workspace callback tests follow the same optional-demo policy as the
-foundation tests; full validation requires both dev and demo dependencies.
-
-## Custom web workspace
-
-The React/TypeScript + FastAPI application is in `apps/web` and
-`src/coral_reef/api`. The approved Ocean Signature reference and Gradio workspace
-remain available separately. The web frontend uses actual API processing;
-prerecorded prototype outputs are not its processing implementation.
-
-See [web architecture and local commands](docs/WEB_APP.md), the
-[API contract and bounds](docs/API.md), and [acceptance criteria](docs/WEB_ACCEPTANCE.md).
-Dependencies were installed only in the isolated project environments after
-scoped approval. See [actual validation and limitations](docs/VALIDATION.md).
+[Dağıtım sınırları](docs/DISTRIBUTION.md), [araştırma envanteri](research/README.md), [API sözleşmesi](docs/API.md), [web kullanımı](docs/WEB_APP.md). Gerçek remote/Issues/Pages URL'si doğrulanmadan bağlantı uydurulmaz. Kamuya açık yayın, mevcut Git geçmişi ve varlık hakları için ayrıca değerlendirme gerektirir; bu görev push/merge/yayın yetkisi vermez.

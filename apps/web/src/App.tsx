@@ -201,11 +201,11 @@ export default function App() {
                   disabled={loading}
                 >
                   <span className="sample-pair" aria-hidden="true">
-                    <img src="/assets/original.png" alt="" width="227" height="227" />
+                    <img src="/assets/original.png" alt="" width="32" height="24" />
                   </span>
                   <span className="sample-copy">
                     <strong>Örnekle keşfedin</strong>
-                    <span>Bir fotoğrafla başlayın.</span>
+                    <span>Sentetik örnekle deneyin.</span>
                   </span>
                   <Icon name="arrow" />
                 </button>
@@ -519,7 +519,7 @@ export default function App() {
             kullanabilirsiniz.
           </p>
           <p>
-            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek fotoğraf mevcut proje örneğidir.
+            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek görüntü sentetik RGB test girdisidir; bilimsel gözlem değildir.
             Yüklenen fotoğraflar bu uygulamanın yerel işleme servisine gönderilir.
           </p>
         </Modal>

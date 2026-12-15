@@ -73,7 +73,7 @@ node --test tests/web/*.test.ts
 
 In `apps/web`, run `npm run typecheck`, `npm run lint`, `npm test` and
 `npm run build`. For this machine's existing bundled runtime, prepend
-`/Users/zehraarslan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin`
+`<approved-node24-bin>`
 to PATH before invoking the existing npm command; Node 18 is not supported by this
 locked Vite version. No Node/global npm installation was performed.
 CSS is grouped by independent components and responsive states. Biome’s

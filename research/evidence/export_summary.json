@@ -1,0 +1,16 @@
+{
+  "status": "EVIDENCE_EXPORT_COMPLETE",
+  "counts": {
+    "HASH_VERIFIED": 59,
+    "SUMMARY_RECORDED": 18
+  },
+  "report_count": 18,
+  "new_training": 0,
+  "new_inference": 0,
+  "limitations": [
+    "Only selected report files checked; not a full experiment or checkpoint replay.",
+    "Summary digests recorded at export; no external authenticity guarantee.",
+    "Tayrona architecture evaluation is exploratory, not an independent final test.",
+    "No raw image or model checkpoint included."
+  ]
+}

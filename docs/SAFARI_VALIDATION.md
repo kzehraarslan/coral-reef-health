@@ -7,7 +7,7 @@ Chromium in-app browser results do not establish WebKit compatibility.
 With the locally built application running on `http://127.0.0.1:8000`:
 
 1. Open a new Safari tab, use 100% page zoom, and record the Safari/macOS versions.
-2. Upload the approved 227×227 example or a non-sensitive square photo.
+2. Upload the approved 32×24 example or a non-sensitive square photo.
 3. Process at WB 0.5. Record the CSS viewport, DPR and visual viewport scale.
 4. In Web Inspector's console, run the read-only diagnostic below. Do not enable
    Apple Events JavaScript automation or weaken browser protections.

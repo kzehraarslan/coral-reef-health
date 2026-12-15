@@ -1,0 +1,52 @@
+{
+  "data": {
+    "manifest_sha256": "3d3e16f17ef085d7815dc718d4248b0b6717dcd30c4c60cb8c1b71c64aea85b8",
+    "split_sha256": "1fce0dcf9eacaeb154b41112bd857a53ceb119cecf4ba700a9c28e7a6f9a579a",
+    "rows": 1582,
+    "unique_sha": 1499,
+    "split_counts": {
+      "train": 1045,
+      "val": 230,
+      "test": 224
+    },
+    "phash_links": 447,
+    "cross_split_links": 0,
+    "cross_group_links": 0,
+    "mode_counts": {
+      "RGB": 1580,
+      "L": 2
+    },
+    "nonstandard_orientation": 0,
+    "image_issues": 0
+  },
+  "historical_prediction_csv_consistent": true,
+  "checkpoint_count": 4,
+  "prediction_agreement_total": 896,
+  "prediction_total": 896,
+  "new_training": 0,
+  "new_enhancement_evaluation": 0,
+  "replay_status": "EXACT",
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "opencv": "4.14.0",
+    "numpy": "2.4.6",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "pillow": "13.0.0",
+    "sklearn": "1.6.1"
+  },
+  "outputs_sha256": {
+    "checkpoint_audit.json": "5866f03f68cdb4fd054aea0ade7e974a1c492a0d68dee98ec73d5de92aa9b43a",
+    "data_audit.json": "661765becf9554fa80634dc8209c10bfcbdca2a35ae3dbc905ce3b7d9e15ab3f",
+    "environment.json": "0782343a08405a032b7d2729f0b319f6f831bfccf5fdf071ae98bd0e57819947",
+    "group_link_issues.json": "f841584a22df57ea3e2010ced9023f36c5afcf434fcba1deb27d798862ee824f",
+    "image_audit.csv": "0c772bc9c747f9d8720406e6d05213e38b8b29b177e5d7cfcd4cbb95d0ddefa5",
+    "image_issues.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "replay_metrics.csv": "4bfe611f800ebb4c596c2ec23ff235585c28e67ac4b16e8b7897db12a9b9af57",
+    "replay_predictions.csv": "dadd78ea8f3e3f0f86473fda96f277993c3aa4bf840f3a9b375facaec661d97b",
+    "replay_reports.json": "60f0cc1248f3fb46ce5d6ba5d43cfff7c52b2c701e438e69af21cd08b3b70169"
+  }
+}

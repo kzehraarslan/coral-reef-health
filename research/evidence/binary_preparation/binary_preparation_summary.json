@@ -1,0 +1,110 @@
+{
+  "status": "READY_BINARY_TRAIN_VAL_PROVISIONAL",
+  "revision": "8175d66ef0346795ace415b8b3950ee612ae1463",
+  "noaa_original": {
+    "train": {
+      "healthy": 4541,
+      "bleached": 2751
+    },
+    "val": {
+      "healthy": 973,
+      "bleached": 589
+    }
+  },
+  "noaa_retained": {
+    "train": {
+      "healthy": 4410,
+      "bleached": 2631
+    },
+    "val": {
+      "healthy": 940,
+      "bleached": 550
+    }
+  },
+  "noaa_excluded": {
+    "train": {
+      "healthy": 131,
+      "bleached": 120
+    },
+    "val": {
+      "bleached": 39,
+      "healthy": 33
+    }
+  },
+  "bhd_original": {
+    "train": {
+      "healthy": 497,
+      "bleached": 441,
+      "dead": 105
+    },
+    "val": {
+      "healthy": 106,
+      "bleached": 100,
+      "dead": 23
+    }
+  },
+  "bhd_retained": {
+    "train": {
+      "healthy": 476,
+      "bleached": 426
+    },
+    "val": {
+      "healthy": 98,
+      "bleached": 96
+    }
+  },
+  "bhd_excluded": {
+    "train": {
+      "dead": 105,
+      "healthy": 21,
+      "bleached": 15
+    },
+    "val": {
+      "dead": 23,
+      "healthy": 8,
+      "bleached": 4
+    }
+  },
+  "noaa_candidate_links": {
+    "internal": 177,
+    "bhd": 60,
+    "uieb": 20
+  },
+  "noaa_cross_split_links": 87,
+  "noaa_mixed_label_links": 67,
+  "additional_historical_test_candidates": 38,
+  "source_photo_site_ids_verified": false,
+  "new_training": 0,
+  "new_inference": 0,
+  "historical_test_modified": false,
+  "source_sha256": {
+    "/content/drive/MyDrive/AquaEnhance-Research/reports/noaa_external_audit/20261212T204120Z_cfce7b3f/noaa_audit_summary.json": "cdc0fb4492377343855954c59fa20a007b0449a8cf0ed18b5b5ad5dac0cef357",
+    "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_overlap_review/20261211T232856Z_988c353f/cohort_summary.json": "6c0444c15ee60ac6ce0a3bdca9212fc725bbc55e7e9dbaa4a860c3e543dc9909",
+    "/content/drive/MyDrive/AquaEnhance-Research/reports/noaa_label_space_diagnostic/20261212T225908Z_8004ee7f/summary.json": "8ee040234215fef1192eb850473d192c7bff2d6320aab6d305423429273cfa38",
+    "/content/drive/MyDrive/AquaEnhance-Research/reports/noaa_matched_transfer/20261212T205558Z_2dc310d1/summary.json": "dd1f84de3cc5b221266aed1d0842af5136d2e384a305d407bff4f5038651437e",
+    "/content/drive/MyDrive/AquaEnhance-Research/reports/uieb_bhd_overlap/20261211T231020Z_c19aadf9/overlap_summary.json": "b88908f70d4c0a07d44c20eb8dd9c08a8602267efc7f36f27591ed3840952c44",
+    "/content/drive/MyDrive/AquaEnhance-Research/reports/uieb_grouped_split/20261211T200931Z_5ffd6b1d/split_summary.json": "3212799148c073737147bfc6a23c909597fc9d2cab4c594c2ad14a7428980714"
+  },
+  "output_sha256": {
+    "repository_file_inventory.txt": "d2eb8e188dcd575e98e55dec3c4352139bf588bd69f7a6232982c9b0b601645f",
+    "source_README.md": "20a0f0f420e4b0d79ef129c531a70f7dbbce340c6363e8f8bc52eeac2566b86e",
+    "noaa_train_val_fingerprints.csv": "29173a9fc251ae1e54072001f1d29d9e22d070ad7367ee4de34069751ceb929e",
+    "color_diagnostic.csv": "09c9334bc7aef86115913214debfa8cd3da1e51c3df96b4ba13c7c3a35efcf31",
+    "noaa_internal_candidates.csv": "c80b73f7a4569a4d6e94d07b834f75f8c52a994bf5c13a25030bb6c83af5fbfe",
+    "noaa_bhd_candidates.csv": "56796e28985c2b9b7e1a755a09369afa28d9b30d155d8717836787a849b9cbfc",
+    "noaa_uieb_candidates.csv": "854a255d87cd57052cfc209392acef041e75fd42e615392c2c21ef48297aa3e0",
+    "noaa_binary_train_val.csv": "c7c4ed0de83079a5e928bd078c7199bc6d263356de66081b204c61c34c3ce433",
+    "noaa_excluded_train_val.csv": "2f3be87702d7755cc806f82b2d9fd4dc5b682a31f79e2121997204d6a065f989",
+    "bhd_binary_train_val.csv": "94769dd17c38f07a9e4c2836d2fd2a8258fb615f8fd687b318cf5d871a39a671",
+    "bhd_excluded_train_val.csv": "2d233c0bc883a2a89c9a6b6e42030776bc5fef6e0c74db1a798ab1251f66b90d",
+    "additional_test_candidates.json": "a3dbca5accf50165c32e52306ff77d5dd8792b8684fd1fa6b553cc63733d2924"
+  },
+  "limitations": [
+    "same NOAA historical test already evaluated",
+    "pHash candidate exclusion is not verified duplication",
+    "no source photo/site identifiers verified",
+    "no genuine new external cohort yet",
+    "binary task excludes dead rather than relabeling",
+    "no test inference or training"
+  ]
+}

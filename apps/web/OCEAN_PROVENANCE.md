@@ -14,7 +14,7 @@
 
 - Mode: default built-in `image_gen` tool; one text-to-image generation call.
 - No CLI, API key, stock photograph, or third-party source asset was used.
-- Local tool-output source: `/Users/zehraarslan/.codex/generated_images/01a24c3e-b614-7333-a384-d0f8fa853a17/exec-dac5b687-ed3a-45ed-ba26-cc2e1cf50d34.png`
+- Original generated source: private local generation record (not distributed).
 - Source format: RGB PNG
 - Source dimensions: 1586 x 992 pixels
 - Source file size: 2,154,984 bytes
@@ -43,7 +43,7 @@ Avoid: Any text, typography, logos, watermarks, buttons, interface panels, befor
 - Optimized file size: 233,376 bytes
 - Optimized SHA-256: `63ffd63a322febd0d81aceb054d2793b8c660d4110e91be88fa217308fbf849a`
 - WebP is a lossy format optimization; the original generated PNG is retained
-  at the local source path above.
+  in the private local generation record.
 - Visual inspection of the actual generated image found a continuous sunlit
   turquoise underwater scene, natural-looking surface ripples and refracted
   light, open central water, and peripheral coral. No text, interface elements,

@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETED_POSTHOC_DIAGNOSTIC",
+  "source_summary_sha256": "dd1f84de3cc5b221266aed1d0842af5136d2e384a305d407bff4f5038651437e",
+  "new_training": 0,
+  "new_inference": 0,
+  "decision": "healthy vs bleached probability argmax; ties healthy",
+  "limitations": [
+    "historically reused NOAA test",
+    "two-class restricted decision is task-specific and not a three-class model",
+    "no thresholds or model selected",
+    "unknown source photo dependence"
+  ],
+  "output_sha256": {
+    "seed_metrics.csv": "a77a0f1ceb7f173cfad3a6372a60baa9084dc9aabe38eb79e75200910127db72",
+    "aggregate.csv": "dd2551b4e515bbf428ec39bf058874116c0abde33747325c7f22a34e136ec271",
+    "baseline.csv": "f842a761ddb404645db880572bffc9904c66dc16240e789d60322fcc9d91126e"
+  }
+}

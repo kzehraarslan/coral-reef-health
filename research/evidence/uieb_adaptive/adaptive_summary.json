@@ -1,0 +1,96 @@
+{
+  "run_id": "20261211T213912Z_be61baf4",
+  "commit_from_zip_comment": "f05e87ed5223df30332dbaf9068c6bf911acca1a",
+  "source_hashes": {
+    "src/coral_reef/preprocessing/pipeline.py": "e6e9bffddca1bae24ec402939cbf14399d97d0acf9dba35809e3e095c6db57b8",
+    "tests/fixtures/synthetic_direct_gamma_default.png": "31210e8e725bf602e835ea225accec07b475432a9aabca351906101684d369d5",
+    "tests/fixtures/synthetic_direct_gamma_wb025.png": "5ab1bde9eaf832d7f3356f410d7a4bf44fe7e2dcf55842de1ef67e7bfab3ed3a",
+    "tests/fixtures/synthetic_rgb.png": "c2366463468b9df46f6bd2bfb7af37688cbeeff6c7702ad8f096c698bd419212"
+  },
+  "config": {
+    "bilateral_d": 9,
+    "sigma_color": 75.0,
+    "sigma_space": 75.0,
+    "wb_strength": 0.5,
+    "gamma": 0.85,
+    "clahe_clip": 2.0,
+    "clahe_grid": [
+      8,
+      8
+    ]
+  },
+  "versions": {
+    "python": "3.13.18",
+    "opencv": "4.14.0",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "pillow": "13.0.0",
+    "skimage": "0.25.2",
+    "rarfile": "4.2",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "opencv_threads": 1,
+    "sklearn": "1.6.1"
+  },
+  "split_manifest_sha256": "d1d0fde24089216f96b9fa5fd928e528ea42096ac2a3519a37d5bbdb18661020",
+  "ccm_report_sha256": "ead62daf545bce3b0a1ad6fa55bb65a5f5bd4dc8452e266da863c5e8a805f193",
+  "archive_info": {
+    "raw": {
+      "sha256": "3dbffa5661b1073fd99c5b49d497f7c8de73743e4b24e159e6c0eb027a6edb94",
+      "expanded_bytes": 664565171,
+      "filename": "raw-890.rar"
+    },
+    "reference": {
+      "sha256": "6fac6bf448823aa7911ea215df0af7f8eabb62de957733daefa4f4f7c19849c2",
+      "expanded_bytes": 823208978,
+      "filename": "reference-890.rar"
+    }
+  },
+  "frozen_max_pixel_difference": {
+    "default": 0,
+    "wb025": 0
+  },
+  "selection_seed": 20261221,
+  "order_seed": 20261223,
+  "bootstrap_seed": 20261213,
+  "bootstrap_replicates": 5000,
+  "fit_pairs": 200,
+  "fit_ssim_evaluations": 400,
+  "eval_pairs": 100,
+  "fixed_evaluations": 600,
+  "derived_evaluations": 300,
+  "evaluations": 900,
+  "validation_evaluations": 0,
+  "test_evaluations": 0,
+  "best_adaptive_by_train_ssim": "RF",
+  "selection_rule": "highest mean SSIM among Ridge and RF, ties by name; exploratory",
+  "metric_protocol": {
+    "psnr": "RGB uint8 MSE, infinite on exact match",
+    "ssim": "RGB, data_range=255, 7x7, sample covariance",
+    "gms": "mean Sobel magnitude similarity, scale 1/8, gray [0,1], C=.0026, reflect101",
+    "delta_e00": "mean CIEDE2000, assumed sRGB D65, no ICC calibration",
+    "laplacian": "gray [0,255], CV_32F ksize=3 variance",
+    "clipping": "fraction RGB channel samples at 0 or 255",
+    "time": "single algorithm call, wall-clock milliseconds"
+  },
+  "limitations": [
+    "exploratory train selection; intervals not confirmatory",
+    "oracle uses reference and is not deployable",
+    "adaptive timing is estimated from measured components",
+    "UIEB reference not physical ground truth",
+    "no direct noise or coral health test"
+  ],
+  "output_sha256": {
+    "adaptive_fit_manifest.csv": "ae8ac5c6e0802bfc09aa588d5594867cf75d42d37349c9b9ff6a1202475ac05d",
+    "adaptive_eval_manifest.csv": "f53e82e20977f8092482e19dcb8ebe389c1cfd9e2f21be3ce6f2cec537c5cbaa",
+    "adaptive_training.csv": "d3d080abc50f7b4aec5d0611a2927712a215a8f7170216b50e570bae269a00ca",
+    "adaptive_predictions.csv": "5320f4e7cc5a2b1707fa89f385f716a5086a5f94fdba0c9af2a31c5f447be38f",
+    "adaptive_metrics.csv": "13658cc894a14d4debf937cd764bcc694b3e6155c1e6a9c7409db5adf5af9416",
+    "condition_summary.csv": "89ea36b9738a41356f257027a8efdbbb99d3230711797fc5fc03d883595609b0",
+    "paired_contrasts.csv": "9b938f6b5e50af486a027bef6793c774c2184c10f089c5f31a842ef3ae931d5a",
+    "adaptive_models.json": "ca25c789af038fd6cb3eae62f7884046a91381a6b269468cbf5de6969336d989",
+    "ssim.png": "5d96f60e8e38bc85c5548a316830bdc341f6c2d752b0ba059bb8bd7508e80c20",
+    "psnr_db.png": "8c22f3cfbb56cc8533a7e4ce3d7fa164b9474d4dee9ff48e60ffed6a3af5fcfe",
+    "gms_mean.png": "9c7806635776d0e95592a86f2032377a630492a8910bdd8e4f6946532e37ace8",
+    "delta_e00_mean.png": "e4ddaf15bb6b7e10488038caebabccff0d7ae2be39283fb37fb53ccea531310a"
+  }
+}

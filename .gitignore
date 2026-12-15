@@ -42,7 +42,22 @@ dist/
 
 # Web workspace (source, manifests and lockfiles remain reviewable)
 node_modules/
+# Also ignore an approved read-only dependency symlink.
+node_modules
 .vite/
 coverage/
 *.tsbuildinfo
 .venv-web/
+
+# Private academic material and local transfer/recovery files
+*.pdf
+*.zip
+*.rar
+*.safetensors
+*.joblib
+*.pkl
+/private/
+/recovery/
+/submission-output/
+kaggle.json
+credentials.json

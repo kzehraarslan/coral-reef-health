@@ -2,7 +2,7 @@
 
 ## Kapsam ve mimari
 
-Worktree: `/Users/zehraarslan/.codex/worktrees/aquaenhance-web/coral-reef-health`.
+Worktree: `<checkout>`.
 Dal: `feature/aquaenhance-web`. Başlangıç ve mevcut HEAD:
 `8bdcf94e5c9c0f0a0121905309d43d23e462b06c`.
 

@@ -1,0 +1,63 @@
+{
+  "status": "COMPLETED_EXPLORATORY_TRANSFER",
+  "n": 223,
+  "groups": 189,
+  "predictions": 5352,
+  "new_coral_training": 0,
+  "uieb_model_replay": {
+    "development": {
+      "RIDGE": 2.7755575615628914e-17,
+      "RF": 0.0
+    },
+    "validation": {
+      "RIDGE": 1.3877787807814457e-17,
+      "RF": 0.0
+    },
+    "test": {
+      "RIDGE": 2.7755575615628914e-17,
+      "RF": 0.0
+    }
+  },
+  "native_agreement": {
+    "EfficientNet_Raw": 223,
+    "EfficientNet_Enhanced": 223,
+    "Hybrid_Raw": 223,
+    "Hybrid_Enhanced": 223
+  },
+  "legacy_a15_equal_count": 223,
+  "legacy_a15_max_diff": 0,
+  "frozen": {
+    "default": 0,
+    "wb025": 0
+  },
+  "selection_counts": {
+    "RIDGE": {
+      "A05": 187,
+      "M2C": 36
+    },
+    "RF": {
+      "A05": 210,
+      "M2C": 13
+    }
+  },
+  "limitations": [
+    "historically reused BHD test",
+    "checkpoint training unchanged",
+    "pHash screening not proof of scene independence",
+    "exploratory unadjusted contrasts",
+    "no matched retraining",
+    "UIEB SSIM target not coral health target",
+    "no external generalization evidence"
+  ],
+  "output_sha256": {
+    "protocol.json": "638ddc482a4d8099b385a3a7bdea559c5a3984e48192f277ba9a903442c961e8",
+    "environment.json": "6f19d377abc72c45e85d0f130fd62ad85d2576e3ca3c844a26c927e395ba479f",
+    "enhancement_choices.csv": "006c9b44a6c8b662c1c34889d1f0748da5ccf0ac7f2219dde38bd3b2fc52ccf3",
+    "predictions.csv": "f24fd019586db051520aa9888a7f8c4dd04b992eb080fc827c40f32df133084a",
+    "metrics.csv": "2b63b2c3f6279d0937753565fd638d8063097ac47c45fa336973c760f0322fd5",
+    "classification_reports.json": "2b90137fba41cb29eff1875a762fc95563a2455605aadb97e8c810abe4b2c1c6",
+    "native_replay.json": "38a901037ed3c690f8dc618409c62eada4db230f5b813f27c5930e02a457e7f7",
+    "paired_contrasts.csv": "4ef723cf6b89ac71d0b96aadeb4db3d1d19f432c1e31979859e07d75f9926734",
+    "macro_f1.png": "d059fe4b4e7e1a1890f97ff7ce393aa0e96364e57cfd0afbbfd41ab4a2bd883b"
+  }
+}

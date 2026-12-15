@@ -1,0 +1,18 @@
+{
+  "frozen_candidate": "RF",
+  "joint_superiority_supported": true,
+  "primary_metric": "ssim",
+  "primary_contrasts": {
+    "RF-A05": {
+      "mean_effect": 0.01235612847497007,
+      "ci95_low": 0.004700601728842867,
+      "ci95_high": 0.020586565037269123
+    },
+    "RF-M2C": {
+      "mean_effect": 0.00604132850817356,
+      "ci95_low": 0.0029543584186940445,
+      "ci95_high": 0.00919583726461806
+    }
+  },
+  "candidate_changed": false
+}

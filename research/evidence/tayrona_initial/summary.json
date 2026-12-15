@@ -1,0 +1,35 @@
+{
+  "status": "COMPLETED_TAYRONA_SOURCE_HELD_OUT_PATCH_TRANSFER",
+  "photos": 504,
+  "patches": 725,
+  "predictions": 6525,
+  "models": 9,
+  "new_training": 0,
+  "prior_validation_replay_verified": 15156,
+  "new_validation_replay": 0,
+  "protocol_sha256": "1e896a68ccbb60b8d796dd873b0205c62c095d3a3d443df6f60d792ca11bfe43",
+  "limitations": [
+    "selected high purity patches",
+    "non_bleached is not general health",
+    "site independence not established",
+    "four metadata groups not necessarily sites",
+    "partial visual review only",
+    "descriptive three fixed seed results",
+    "source label semantics differ",
+    "hash audit cannot exclude every shared scene"
+  ],
+  "output_sha256": {
+    "protocol.json": "1e896a68ccbb60b8d796dd873b0205c62c095d3a3d443df6f60d792ca11bfe43",
+    "patch_manifest.csv": "0ffc761fb696a0a99171e64163ae53dd1e4804a3f228f7bb1865662ef2f35059",
+    "test_metrics.csv": "62563588b189a3714e8eb9b644ee0be085c4c2dcf2393631a72a2b6455099cc0",
+    "test_predictions.csv": "ee72df1c6b63ae2d053e90ac1e299dbde7c75e7333fd54245ad01a8ddb54109c",
+    "method_summary.csv": "526f3356a575e502603c2ef7020917774a6e6098fc3dc37e96570f557598b6ed",
+    "group_metrics.csv": "e1d9a76498986cae5a06d405b9e62bd819478a34d76cd16524085ed7573bf795",
+    "group_summary.csv": "f6e7d68c08f57e6a9deca39c000d8b7ad1a067c48d8174b824af45dc2deeca2d",
+    "paired_photo_metrics.csv": "2cff60f442e45fc62d26d52c1abf8a5648d52da4140055683e754d4fe265568f",
+    "paired_photo_summary.csv": "64a8b52503f652ce8a983684cc662bbdc61ae37834ad4398ebc2103e0dd2fbc6",
+    "paired_seed_contrasts.csv": "2b3bc48ce4a3f08063612902930626621cd4b8d8e5766d69e529bb442f24e0bf",
+    "baseline.csv": "c1a21c2f96d12775ac0b380fecefe6052ecf501eddc658d1d3a697c86737f56e",
+    "balanced_accuracy.png": "4161262c0e4d52b7657cf59350733d38036f42e834e131fb3b250fb33d7ddb22"
+  }
+}
