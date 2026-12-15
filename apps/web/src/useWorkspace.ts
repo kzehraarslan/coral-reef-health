@@ -79,11 +79,11 @@ export function useWorkspace() {
   function upload(file: File) {
     return beginUpload(async () => file);
   }
-  function uploadSample() {
+  function uploadSample(file: 'reef-430.png' | 'reef-540.png' | 'reef-410.png') {
     return beginUpload(async (signal) => {
-      const response = await fetch('/assets/original.png', { signal, cache: 'force-cache' });
+      const response = await fetch(`/assets/${file}`, { signal, cache: 'force-cache' });
       if (!response.ok) throw new ApiError('invalid_response');
-      return new File([await response.blob()], 'mercan-ornegi.png', { type: 'image/png' });
+      return new File([await response.blob()], file, { type: 'image/png' });
     });
   }
 

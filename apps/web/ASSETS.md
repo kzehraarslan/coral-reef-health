@@ -1,9 +1,6 @@
 # Production asset provenance
 
-The background and favicon preserve the approved design. The example is a
-non-sensitive synthetic RGB fixture copied without resampling.
-Only the synthetic input example is shipped; no prerecorded enhanced output is used by
-the production web application. Both upload and example actions call the API.
+The background and favicon preserve the approved design. The three selectable coral photographs were supplied by the project maintainer for demonstration. Their original sources and redistribution terms have not been independently verified. The synthetic RGB fixture remains available for regression testing. No prerecorded enhanced output is used; all example and upload actions call the API.
 
 | File | Source | SHA-256 |
 | --- | --- | --- |
@@ -11,8 +8,10 @@ the production web application. Both upload and example actions call the API.
 | public/assets/favicon.png | design/ocean-signature-v1/assets/favicon.png | e165fdaaf744b5bb714d4c81969ea0c7afb097e05acac126714f4ceb71052878 |
 | public/assets/original.png | tests/fixtures/synthetic_rgb.png | c2366463468b9df46f6bd2bfb7af37688cbeeff6c7702ad8f096c698bd419212 |
 
+The selectable examples are `public/assets/reef-430.png`, `public/assets/reef-540.png`, and `public/assets/reef-410.png` (maintainer-supplied PNG files).
+
 The original ocean provenance record is preserved in
-`OCEAN_PROVENANCE.md` and the legacy asset directory. The current example's source and hash are in the table above.
+`OCEAN_PROVENANCE.md` and the legacy asset directory. The synthetic fixture's source and hash are in the table above.
 `design/ocean-signature-v1/assets/ASSET_PROVENANCE.json` is the historical
 TASK 11 prototype record; it does not describe the current synthetic example.
 The previous coral photograph is retained only in historical local work; it is

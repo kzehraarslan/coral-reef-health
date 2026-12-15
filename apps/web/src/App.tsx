@@ -6,6 +6,12 @@ import type { ImageAsset } from './state.ts';
 import { MAX_PIXELS, MAX_UPLOAD_BYTES, statusMessage } from './state.ts';
 import { useWorkspace } from './useWorkspace.ts';
 
+const examples = [
+  { file: 'reef-430.png', label: 'Örnek 1', description: 'Dallı mercanlar ve balıklar' },
+  { file: 'reef-540.png', label: 'Örnek 2', description: 'Kırmızı mercanlar ve resif' },
+  { file: 'reef-410.png', label: 'Örnek 3', description: 'Mavi sularda mercan resifi' },
+] as const;
+
 const dimensions = (image: ImageAsset) => `${image.width} × ${image.height} piksel`;
 
 function Photograph({
@@ -114,12 +120,13 @@ export default function App() {
     }
     takeFile(event.dataTransfer.files[0]);
   }
-  function sample() {
+  function sample(file: (typeof examples)[number]['file']) {
     setSampleError('');
     setViewer(null);
     setView('workspace');
     setMode('side');
-    void uploadSample();
+    setComparison(50);
+    void uploadSample(file);
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -194,21 +201,24 @@ export default function App() {
                   Fotoğraflarınızın renk ve kontrastını düzenleyin. Her değişikliği orijinaliyle yan
                   yana görün.
                 </p>
-                <button
-                  className="sample-entry"
-                  type="button"
-                  onClick={() => void sample()}
-                  disabled={loading}
-                >
-                  <span className="sample-pair" aria-hidden="true">
-                    <img src="/assets/original.png" alt="" width="32" height="24" />
-                  </span>
-                  <span className="sample-copy">
-                    <strong>Örnekle keşfedin</strong>
-                    <span>Sentetik örnekle deneyin.</span>
-                  </span>
-                  <Icon name="arrow" />
-                </button>
+                <div className="sample-gallery" role="group" aria-label="Örnek görüntüler">
+                  <p className="sample-gallery-title">Örnek görüntülerle deneyin</p>
+                  <div className="sample-options">
+                    {examples.map((example) => (
+                      <button
+                        key={example.file}
+                        className="sample-option"
+                        type="button"
+                        onClick={() => sample(example.file)}
+                        disabled={loading}
+                        aria-label={`${example.label}: ${example.description}`}
+                      >
+                        <img src={`/assets/${example.file}`} alt="" width="227" height="227" />
+                        <span>{example.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className="upload-pod glass" aria-busy={loading}>
                 <div className="pod-heading">
@@ -519,8 +529,8 @@ export default function App() {
             kullanabilirsiniz.
           </p>
           <p>
-            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek görüntü sentetik RGB test girdisidir; bilimsel gözlem değildir.
-            Yüklenen fotoğraflar bu uygulamanın yerel işleme servisine gönderilir.
+            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek mercan fotoğrafları yöntemin görsel olarak denenmesi içindir.
+            Seçilen veya yüklenen görüntüler işleme servisine gönderilir.
           </p>
         </Modal>
       )}
