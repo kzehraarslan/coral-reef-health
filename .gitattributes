@@ -1,4 +1,0 @@
-# Research snapshots and audit records are hash-bound: never normalize bytes.
-research/** -text
-# The original exported audit uses valid CSV CRLF record terminators.
-research/evidence/audit.csv whitespace=trailing-space,space-before-tab,cr-at-eol

@@ -1,3 +1,0 @@
-test_domain,n,majority,accuracy,balanced_accuracy,macro_f1,bleached_recall,healthy_recall
-BHD,193,healthy,0.5181347150259067,0.5,0.3412969283276451,0.0,1.0
-NOAA,1504,healthy,0.6309840425531915,0.5,0.386873216469629,0.0,1.0
