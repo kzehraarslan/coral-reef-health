@@ -1,2 +1,1 @@
-// Enter the real repository URL after verifying the repository is shared with the advisor.
-window.AQUAENHANCE_CONFIG = { repoUrl: "" };
+window.AQUAENHANCE_CONFIG = { repoUrl: "https://github.com/kzehraarslan/coral-reef-health" };
