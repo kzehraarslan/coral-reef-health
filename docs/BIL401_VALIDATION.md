@@ -10,7 +10,7 @@ Existing approved Python 3.12 environment, read-only; PYTHONDONTWRITEBYTECODE=1,
 
 | Command | Actual result |
 | --- | --- |
-| python -B -m pytest -q -rs -p no:cacheprovider tests | **268 passed**, 14.53 s, no skips |
+| python -B -m pytest -q -rs -p no:cacheprovider tests | **269 passed**, 15.16 s, no skips |
 | python -B -m ruff check --no-cache . | Passed |
 | python -B scripts/verify_bil401.py | 45 notebooks / 77 evidence files passed |
 | node --test tests/test_workspace_drag.cjs | 7 passed |
@@ -19,7 +19,7 @@ Existing approved Python 3.12 environment, read-only; PYTHONDONTWRITEBYTECODE=1,
 | node --check site/site.js; node --check site/site-config.js | Passed |
 | git diff --check | Passed |
 
-29 delivery tests cover evidence tampering, notebook output rejection, all eight
+30 delivery tests cover evidence tampering, notebook output rejection, all eight
 report work-package names/dates, static anchors/assets, public allowlisting,
 forbidden paths, private-content patterns, clean-commit binding, overwrite/dirty
 state rejection, symlinks, incomplete ZIPs and Git export-ignore/export-subst.
@@ -66,3 +66,13 @@ remote Issues, push, merge or deployment occurred. Git identity/history is not
 rewritten. Public publication remains blocked on access and historical
 privacy/asset-rights review (DISTRIBUTION.md). The final ZIP is generated separately
 from the clean final local commit.
+
+## CSV byte preservation correction
+
+The first staged diff check flagged CRLF record terminators in the original
+exported audit.csv. The initial integration commit was created before stopping
+that sequence; no source or evidence data was lost. A follow-up commit defines
+research/** as byte-preserved (-text), and treats CR at CSV line endings as valid
+without allowing other trailing whitespace. Evidence bytes and all original
+hashes remain unchanged. A core.autocrlf=true checkout regression covers this
+portability requirement. Both local commits are retained; history is not rewritten.

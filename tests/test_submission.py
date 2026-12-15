@@ -190,6 +190,7 @@ def clean_repo(tmp_path, tools):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("fixture source")
+    shutil.copyfile(ROOT / ".gitattributes", root / ".gitattributes")
     # Use genuine sanitized records so archive preparation can verify integrity.
     shutil.copytree(ROOT / "research", root / "research", dirs_exist_ok=True)
     subprocess.run(["git", "init", "-q", str(root)], check=True)
@@ -289,3 +290,26 @@ def test_export_rejects_git_archive_transformations(
     with pytest.raises(ValueError, match="Commit (inventory|content) mismatch"):
         tools[3].export(clean_repo, tmp_path / "transformed.zip")
     assert not (tmp_path / "transformed.zip").exists()
+
+
+def test_research_bytes_survive_autocrlf_checkout(tmp_path, clean_repo):
+    checkout = tmp_path / "windows-line-ending-policy"
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "core.autocrlf=true",
+            "clone",
+            "-q",
+            "--no-local",
+            str(clean_repo),
+            str(checkout),
+        ],
+        check=True,
+    )
+    for source in (ROOT / "research").rglob("*"):
+        if source.is_file():
+            relative = source.relative_to(ROOT)
+            assert (checkout / relative).read_bytes() == source.read_bytes(), str(
+                relative
+            )
