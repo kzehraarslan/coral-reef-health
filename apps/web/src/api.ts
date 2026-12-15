@@ -2,9 +2,9 @@ import { MAX_PIXELS, MAX_UPLOAD_BYTES } from './state.ts';
 
 const messages: Record<string, string> = {
   busy: 'Başka bir işlem sürüyor. Biraz sonra yeniden deneyin.',
-  upload_limit: 'Dosya en fazla 40 MiB olabilir.',
+  upload_limit: `Dosya en fazla ${MAX_UPLOAD_BYTES / (1024 * 1024)} MiB olabilir.`,
   empty_upload: 'Dosya boş. Başka bir PNG veya JPEG seçin.',
-  pixel_limit: 'Görüntü en fazla 12 megapiksel olabilir.',
+  pixel_limit: `Görüntü en fazla ${MAX_PIXELS / 1_000_000} megapiksel olabilir.`,
   invalid_image: 'Görüntü okunamadı. Sağlam bir PNG veya JPEG dosyası seçin.',
   format_mismatch: 'Dosya içeriği PNG veya JPEG türüyle eşleşmiyor.',
   media_type: 'Yalnız PNG ve JPEG dosyaları destekleniyor.',
@@ -14,7 +14,7 @@ const messages: Record<string, string> = {
   timeout: 'İşlem zaman aşımına uğradı. Daha küçük bir görüntü deneyin.',
   processing_timeout: 'İşlem zaman aşımına uğradı. Daha küçük bir görüntü deneyin.',
   upload_timeout: 'Yükleme zaman aşımına uğradı. Yeniden deneyin.',
-  network: 'Uygulamaya ulaşılamadı. Yerel bağlantıyı kontrol edip yeniden deneyin.',
+  network: 'Uygulamaya ulaşılamadı. Bağlantıyı kontrol edip yeniden deneyin.',
   invalid_response: 'Görüntü sonucu alınamadı. Lütfen yeniden deneyin.',
 };
 export class ApiError extends Error {

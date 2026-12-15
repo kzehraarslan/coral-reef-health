@@ -38,7 +38,7 @@ def decode_image(path: Path, media_type: str, max_pixels: int) -> np.ndarray:
                 width, height = probe.size
                 if width < 1 or height < 1 or width * height > max_pixels:
                     raise ImageRequestError(
-                        "pixel_limit", "Görüntü en fazla 12 megapiksel olabilir.", 413
+                        "pixel_limit", f"Görüntü en fazla {max_pixels / 1_000_000:g} megapiksel olabilir.", 413
                     )
                 if getattr(probe, "n_frames", 1) != 1:
                     raise ImageRequestError(
@@ -60,7 +60,7 @@ def decode_image(path: Path, media_type: str, max_pixels: int) -> np.ndarray:
                 image = np.array(rgb, dtype=np.uint8, copy=True)
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
         raise ImageRequestError(
-            "pixel_limit", "Görüntü en fazla 12 megapiksel olabilir.", 413
+            "pixel_limit", f"Görüntü en fazla {max_pixels / 1_000_000:g} megapiksel olabilir.", 413
         ) from exc
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
         raise ImageRequestError(

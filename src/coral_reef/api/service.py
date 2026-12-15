@@ -66,7 +66,7 @@ class ProcessingService:
                         total += len(chunk)
                         if total > self.limits.max_upload_bytes:
                             raise ImageRequestError(
-                                "upload_limit", "Dosya en fazla 40 MiB olabilir.", 413
+                                "upload_limit", f"Dosya en fazla {self.limits.max_upload_bytes / (1024 * 1024):g} MiB olabilir.", 413
                             )
                         stream.write(chunk)
         except TimeoutError as exc:

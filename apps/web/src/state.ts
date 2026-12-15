@@ -1,6 +1,7 @@
 export const DEFAULT_STRENGTH = 0.5;
-export const MAX_UPLOAD_BYTES = 40 * 1024 * 1024;
-export const MAX_PIXELS = 12_000_000;
+const publicDemo = import.meta.env?.VITE_PUBLIC_DEMO === '1';
+export const MAX_UPLOAD_BYTES = (publicDemo ? 8 : 40) * 1024 * 1024;
+export const MAX_PIXELS = publicDemo ? 2_000_000 : 12_000_000;
 
 export type ImageAsset = {
   blob: Blob;

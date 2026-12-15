@@ -3,7 +3,7 @@ import type { ChangeEvent, CSSProperties, DragEvent, FormEvent, ReactNode } from
 import { Icon } from './Icon.tsx';
 import { Modal } from './Modal.tsx';
 import type { ImageAsset } from './state.ts';
-import { statusMessage } from './state.ts';
+import { MAX_PIXELS, MAX_UPLOAD_BYTES, statusMessage } from './state.ts';
 import { useWorkspace } from './useWorkspace.ts';
 
 const dimensions = (image: ImageAsset) => `${image.width} × ${image.height} piksel`;
@@ -255,7 +255,7 @@ export default function App() {
                 <div className="upload-formats">
                   <span>8 bit PNG veya JPEG</span>
                   <span>·</span>
-                  <span>12 MP · 40 MiB</span>
+                  <span>{MAX_PIXELS / 1_000_000} MP · {MAX_UPLOAD_BYTES / (1024 * 1024)} MiB</span>
                 </div>
                 {(state.error || sampleError) && (
                   <p className="upload-error" role="alert">

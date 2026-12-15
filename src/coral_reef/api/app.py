@@ -2,6 +2,7 @@
 
 import logging
 import math
+import os
 import uuid
 from pathlib import Path
 
@@ -27,13 +28,23 @@ def create_app(
     service: ProcessingService | None = None,
     frontend: Path | None = None,
 ) -> FastAPI:
-    limits = limits or ServiceLimits()
+    render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+    allowed_hosts = ["127.0.0.1", "localhost", "[::1]"]
+    allowed_origins = set(LOCAL_ORIGINS)
+    if render_host:
+        allowed_hosts.append(render_host)
+        allowed_origins.add(f"https://{render_host}")
+    limits = limits or (
+        ServiceLimits(max_upload_bytes=8 * 1024 * 1024, max_pixels=2_000_000,
+                      upload_seconds=20, processing_seconds=45)
+        if render_host else ServiceLimits()
+    )
     service = service or ProcessingService(limits)
     application = FastAPI(
         title="AquaEnhance API", docs_url=None, redoc_url=None, openapi_url=None
     )
     application.add_middleware(
-        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"]
+        TrustedHostMiddleware, allowed_hosts=allowed_hosts
     )
     application.state.processing_service = service
 
@@ -59,7 +70,7 @@ def create_app(
         try:
             if request.url.path.startswith("/api/"):
                 origin = request.headers.get("origin")
-                if origin is not None and origin not in LOCAL_ORIGINS:
+                if origin is not None and origin not in allowed_origins:
                     raise ImageRequestError("origin", "Bu isteğe izin verilmiyor.", 403)
                 if request.method == "POST":
                     size = request.headers.get("content-length")
@@ -74,7 +85,7 @@ def create_app(
                             )
                         if parsed > limits.max_upload_bytes:
                             raise ImageRequestError(
-                                "upload_limit", "Dosya en fazla 40 MiB olabilir.", 413
+                                "upload_limit", f"Dosya en fazla {limits.max_upload_bytes / (1024 * 1024):g} MiB olabilir.", 413
                             )
             request.state.request_id = request_id
             response = await call_next(request)
