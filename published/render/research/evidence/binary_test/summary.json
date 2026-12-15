@@ -1,0 +1,38 @@
+{
+  "status": "COMPLETED_BINARY_HISTORICAL_TEST_REUSE",
+  "validation_replay": 15156,
+  "test_counts": {
+    "NOAA": 1504,
+    "BHD": 193
+  },
+  "predictions": 15273,
+  "new_training": 0,
+  "seeds": [
+    42,
+    142,
+    242
+  ],
+  "test_protocol_sha256": "13d7e24e977349cf2d84fac1746e7f5f215d2f52ea71a53282a28a7a31638a79",
+  "output_sha256": {
+    "bhd_test_audit.csv": "17437733d6df03a6848b54d91fe12246963575e99b5f6adbe72015cbd9855a56",
+    "noaa_test_audit.csv": "9ab127ee1a472c80060a303eef0c06803d24f30bda58c9cc0b123cf544ee72f3",
+    "test_protocol.json": "13d7e24e977349cf2d84fac1746e7f5f215d2f52ea71a53282a28a7a31638a79",
+    "validation_replay.csv": "d232894a7362bb6701728cd41f8159701ff9bad25b2108e9a95098ddce3c2665",
+    "test_metrics.csv": "06fee554e90031c649b54848f94302d8df97a3a28a11ec050b3b472aa1b03f49",
+    "test_predictions.csv": "99c44414e90ce62fc2594a6d8c9ed7499f7269958e33781cee5b0c5363cdf7b6",
+    "domain_summary.csv": "b4169e15527c6bc9c537a2fe4636e7fa26192f4e3a82a4226deb20eb59887552",
+    "worst_domain_per_seed.csv": "1d54e3cd3b4a585e118e780155cfd9ff9c434e9af72a38ef06f52798dcd2129c",
+    "worst_domain_summary.csv": "e92fa05a7c68c07e5299c7e1d9974e7473ccce03e3d70fc2dd0489660d077acc",
+    "paired_seed_contrasts.csv": "ac8afa4c7ca8d529da2c122ae2be763ec2db0ebe274e2044940c5158772380c9",
+    "baseline.csv": "41a72d99c04ae0778d6d5a702c4db120dc7b088769e9add7ae3aa29b73569722",
+    "test_balanced_accuracy.png": "dc103cc8c2637c03a231fd97463b55321d2cae9ca59e7f0c2fc25c19f4a00e1d"
+  },
+  "limitations": [
+    "historical test reuse",
+    "both domains seen by MIXED",
+    "binary task excludes dead",
+    "source photo/site IDs not verified",
+    "three fixed seeds and shared initialization",
+    "descriptive contrasts; no superiority or equivalence claim"
+  ]
+}

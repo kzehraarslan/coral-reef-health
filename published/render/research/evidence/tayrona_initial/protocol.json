@@ -1,0 +1,55 @@
+{
+  "status": "FROZEN_BEFORE_INFERENCE",
+  "primary": "Tayrona patch balanced accuracy, mean across three fixed seeds",
+  "secondary": [
+    "macro_f1",
+    "accuracy",
+    "class recall",
+    "four metadata group summaries",
+    "within-photo paired-label both-correct rate"
+  ],
+  "contrasts": [
+    "MIXED-BHD_ONLY",
+    "MIXED-NOAA_ONLY"
+  ],
+  "selection": "all 9 fixed epoch 8 checkpoints; no tuning; argmax",
+  "class_mapping": {
+    "bleached": "bleached",
+    "non_bleached": "healthy (model output only)"
+  },
+  "seeds": [
+    42,
+    142,
+    242
+  ],
+  "checkpoint_sha256": {
+    "42/BHD_ONLY": "876806d876476828f5ebc26c16240b6a392e03d7f0a36353eb01556676c01b30",
+    "42/NOAA_ONLY": "f4ac9004e317cc3992f5d8c39f40cc7cad5b31e3d7ba0b331bf69fc56c39bdfa",
+    "42/MIXED": "bfdaac5e81f5e1f747c95e3e1381d1773f79fa40099e4a0c9af7ff682bbe504d",
+    "142/BHD_ONLY": "6b699dd0e4202d79d3586ffe723fbc62155190886bcc4496b1be25ab23915b2a",
+    "142/NOAA_ONLY": "8f9d286fada76a32738bd13d586f8f2d1056d4e0807074ad8fad0dbe5e43569d",
+    "142/MIXED": "f9138ecb844fada2ccb71ac0e79090fef5f8d19bdd437696cb78bfb349bbc066",
+    "242/BHD_ONLY": "c3f4f362ac84c23f8f5bab1b4da6cc7bf4ed4f23f6c68618b16c1e4645f0f003",
+    "242/NOAA_ONLY": "32d8af936462e688a63db832e6e0b2eb7425d80aa4e97940cc0fb21211ca4196",
+    "242/MIXED": "25f0b3d3dd088a544873f4c4dd4c60fae8870bb8f498155173051423f2552a7e"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "sklearn": "1.6.1"
+  },
+  "prior_test_summary_sha256": "5df4d37ade009170c4dc57abe7861e0b89d1d0a406bcdbe7b406fab0e015a26c",
+  "tayrona_summary_sha256": "3f5776cbf5e78c928a948149ee0ad801ab04ad6864572287e82edcfbc142e332",
+  "manifest_sha256": "0ffc761fb696a0a99171e64163ae53dd1e4804a3f228f7bb1865662ef2f35059",
+  "archive_sha256": "57ce00f0556385febdb70e748f64da29ea54f1bd67677d79f9c770239986956b",
+  "visual_review": "16 displayed samples reviewed; no obvious gross alignment error; not exhaustive or expert validation",
+  "new_training": 0,
+  "source_independence": "source-held-out; site independence not verified",
+  "statistics": "descriptive only; four groups; fixed seeds"
+}

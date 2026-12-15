@@ -1,0 +1,44 @@
+{
+  "status": "FROZEN_BEFORE_INFERENCE",
+  "primary": "mean across seeds of min(BHD BA, NOAA BA)",
+  "contrasts": [
+    "MIXED-BHD_ONLY",
+    "MIXED-NOAA_ONLY"
+  ],
+  "selection": "fixed epoch 8, all 9 models, argmax, no tuning",
+  "seeds": [
+    42,
+    142,
+    242
+  ],
+  "source_summary_sha256": "d9895af66d568387cc49343d8a262a68c87259c78c442e8630ffc81a4985f583",
+  "preparation_sha256": "b0648586042c5d9bcd3b4caee30b24d535e6302b31b13e3fb7cb7075638b4553",
+  "checkpoint_sha256": {
+    "42/BHD_ONLY": "876806d876476828f5ebc26c16240b6a392e03d7f0a36353eb01556676c01b30",
+    "42/NOAA_ONLY": "f4ac9004e317cc3992f5d8c39f40cc7cad5b31e3d7ba0b331bf69fc56c39bdfa",
+    "42/MIXED": "bfdaac5e81f5e1f747c95e3e1381d1773f79fa40099e4a0c9af7ff682bbe504d",
+    "142/BHD_ONLY": "6b699dd0e4202d79d3586ffe723fbc62155190886bcc4496b1be25ab23915b2a",
+    "142/NOAA_ONLY": "8f9d286fada76a32738bd13d586f8f2d1056d4e0807074ad8fad0dbe5e43569d",
+    "142/MIXED": "f9138ecb844fada2ccb71ac0e79090fef5f8d19bdd437696cb78bfb349bbc066",
+    "242/BHD_ONLY": "c3f4f362ac84c23f8f5bab1b4da6cc7bf4ed4f23f6c68618b16c1e4645f0f003",
+    "242/NOAA_ONLY": "32d8af936462e688a63db832e6e0b2eb7425d80aa4e97940cc0fb21211ca4196",
+    "242/MIXED": "25f0b3d3dd088a544873f4c4dd4c60fae8870bb8f498155173051423f2552a7e"
+  },
+  "cohort_sha256": {
+    "bhd_test_audit.csv": "17437733d6df03a6848b54d91fe12246963575e99b5f6adbe72015cbd9855a56",
+    "noaa_test_audit.csv": "9ab127ee1a472c80060a303eef0c06803d24f30bda58c9cc0b123cf544ee72f3"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "sklearn": "1.6.1"
+  },
+  "source_photo_site_ids_verified": false,
+  "historical_test_reuse": true
+}

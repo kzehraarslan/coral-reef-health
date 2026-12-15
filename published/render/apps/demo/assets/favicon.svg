@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>AquaEnhance wave icon</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#075963"/>
+  <path d="M14 26 C20 20 26 20 32 26 S44 32 50 26" stroke="#C5F5E9" stroke-width="4" stroke-linecap="round"/>
+  <path d="M14 38 C20 32 26 32 32 38 S44 44 50 38" stroke="#C5F5E9" stroke-width="4" stroke-linecap="round"/>
+</svg>

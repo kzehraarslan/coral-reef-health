@@ -1,0 +1,183 @@
+{
+  "status": "LOCKED_BEFORE_TEST_IMAGE_READ",
+  "historical_test_reuse": true,
+  "primary_exploratory_contrast": "A05-RAW",
+  "metric": "macro_f1",
+  "selection": "highest mean validation Macro F1 across all three seeds",
+  "validation_rank": {
+    "A05": 0.9813861345435634,
+    "M2C": 0.9715507320475186,
+    "RAW": 0.9710790403989563,
+    "LEGACY": 0.9700447108238222,
+    "RF": 0.969404044287193
+  },
+  "all_methods": [
+    "RAW",
+    "LEGACY",
+    "A05",
+    "M2C",
+    "RF"
+  ],
+  "all_seeds": [
+    42,
+    43,
+    44
+  ],
+  "contrasts": [
+    "A05-RAW",
+    "RF-RAW",
+    "RF-A05",
+    "A05-LEGACY",
+    "RF-LEGACY",
+    "RF-M2C",
+    "M2C-RAW",
+    "LEGACY-RAW"
+  ],
+  "bootstrap": {
+    "n": 5000,
+    "seed": 20261225,
+    "type": "class-stratified paired group, shared draws over fixed seeds"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "opencv": "4.14.0",
+    "numpy": "2.4.6",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "pillow": "13.0.0",
+    "sklearn": "1.6.1"
+  },
+  "precision": "FP32 autocast off, TF32 off",
+  "cohort_sha256": "739def248152bc6604e1eb080dfe4ecc03e6e3f0aa651109f8c52e05f4a2610c",
+  "multi_summary_sha256": "9b03e2ff642ea5db310ce438f110314bee5863343ac7017aeae2573269bca67f",
+  "pilot_summary_sha256": "6d62a55a060038b8bdf2eadb785ab7c198dc638dd0b2045ae4683eea6c6bee8d",
+  "uieb_final_sha256": "f225f68842a1892531edc1220c4521c5b7eb49b0883b0de86a5c74d856670efb",
+  "checkpoints": [
+    {
+      "seed": 42,
+      "method": "RAW",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_pilot_v2_fp32val/RAW/best.pt",
+      "sha256": "2d7d018a37f4abb48fd126e4e8058010de45dc0f1dcd5206f4081556d072988d",
+      "protocol_sha256": "7bdfd4e310e3da6e93eb583d5925bbf5d6c1399f14dda8c5f9ea64aa33782289",
+      "best_epoch": 6
+    },
+    {
+      "seed": 42,
+      "method": "LEGACY",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_pilot_v2_fp32val/LEGACY/best.pt",
+      "sha256": "12cc535eb6698b7065f4598cce448400207d00f88d9a904b6b54844b007abe10",
+      "protocol_sha256": "7bdfd4e310e3da6e93eb583d5925bbf5d6c1399f14dda8c5f9ea64aa33782289",
+      "best_epoch": 7
+    },
+    {
+      "seed": 42,
+      "method": "A05",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_pilot_v2_fp32val/A05/best.pt",
+      "sha256": "e881bcb9fdfa16ab741faa4ef543a87bcd079cc16446078f5c2bf7e26a0428fd",
+      "protocol_sha256": "7bdfd4e310e3da6e93eb583d5925bbf5d6c1399f14dda8c5f9ea64aa33782289",
+      "best_epoch": 11
+    },
+    {
+      "seed": 42,
+      "method": "M2C",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_pilot_v2_fp32val/M2C/best.pt",
+      "sha256": "a83621af11a5887a31e28edddc1f8c39a4bf3dcba19f2ac07ca26218061aad86",
+      "protocol_sha256": "7bdfd4e310e3da6e93eb583d5925bbf5d6c1399f14dda8c5f9ea64aa33782289",
+      "best_epoch": 7
+    },
+    {
+      "seed": 42,
+      "method": "RF",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_pilot_v2_fp32val/RF/best.pt",
+      "sha256": "1537b64197d22b4583c844749545fdd38daa9e8b16f0f508bf8a6effea467cdb",
+      "protocol_sha256": "7bdfd4e310e3da6e93eb583d5925bbf5d6c1399f14dda8c5f9ea64aa33782289",
+      "best_epoch": 7
+    },
+    {
+      "seed": 43,
+      "method": "RAW",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_43/RAW/best.pt",
+      "sha256": "eb8d530c826fde9a51e4b11b58671d96263d4842c1edc261d1a367465881e215",
+      "protocol_sha256": "cfe257bc88ad10c8e1dbe4e826792b1bed6e2202966a3e1c6716e9bf55a50209",
+      "best_epoch": 9
+    },
+    {
+      "seed": 43,
+      "method": "LEGACY",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_43/LEGACY/best.pt",
+      "sha256": "dd2194d1071c957f0f7fa3ae27cb954ce831a470ec6a2313f123ae0a6afdcc75",
+      "protocol_sha256": "cfe257bc88ad10c8e1dbe4e826792b1bed6e2202966a3e1c6716e9bf55a50209",
+      "best_epoch": 10
+    },
+    {
+      "seed": 43,
+      "method": "A05",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_43/A05/best.pt",
+      "sha256": "1f22b24ee683e7c5f7b7c9c84093a0fe499530aaeb86874def6f1bfdb268b8e3",
+      "protocol_sha256": "cfe257bc88ad10c8e1dbe4e826792b1bed6e2202966a3e1c6716e9bf55a50209",
+      "best_epoch": 6
+    },
+    {
+      "seed": 43,
+      "method": "M2C",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_43/M2C/best.pt",
+      "sha256": "5a1076eece64d800c89a0ebce5f822a65a7b74634006d0338d3df69f9c0d3347",
+      "protocol_sha256": "cfe257bc88ad10c8e1dbe4e826792b1bed6e2202966a3e1c6716e9bf55a50209",
+      "best_epoch": 11
+    },
+    {
+      "seed": 43,
+      "method": "RF",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_43/RF/best.pt",
+      "sha256": "a14ecc45b23d0fd2d6b7b43b222ebf51a95fe3930be778af0d43ec82623695f7",
+      "protocol_sha256": "cfe257bc88ad10c8e1dbe4e826792b1bed6e2202966a3e1c6716e9bf55a50209",
+      "best_epoch": 10
+    },
+    {
+      "seed": 44,
+      "method": "RAW",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_44/RAW/best.pt",
+      "sha256": "592627a3fa4fee733284100ea4ddab6e7fa109a83a1ffe66f503bd4df04c61fe",
+      "protocol_sha256": "6c607e2efaf914653b77bb6c4eb573f1df7ac4841f8478a6b767d6d463c60d8f",
+      "best_epoch": 12
+    },
+    {
+      "seed": 44,
+      "method": "LEGACY",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_44/LEGACY/best.pt",
+      "sha256": "c658e9dda173c67f459b331d1e4cfe730358507d80f79e8247ef494df99fa323",
+      "protocol_sha256": "6c607e2efaf914653b77bb6c4eb573f1df7ac4841f8478a6b767d6d463c60d8f",
+      "best_epoch": 9
+    },
+    {
+      "seed": 44,
+      "method": "A05",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_44/A05/best.pt",
+      "sha256": "d1c7c0babd647ca813fbf194e639902876acccd1564991f9baba90673c787ae1",
+      "protocol_sha256": "6c607e2efaf914653b77bb6c4eb573f1df7ac4841f8478a6b767d6d463c60d8f",
+      "best_epoch": 9
+    },
+    {
+      "seed": 44,
+      "method": "M2C",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_44/M2C/best.pt",
+      "sha256": "1e71026af5ffcaae3e70ed89bc0c05d8deb8fe6d169f306d759da95e7a730ca1",
+      "protocol_sha256": "6c607e2efaf914653b77bb6c4eb573f1df7ac4841f8478a6b767d6d463c60d8f",
+      "best_epoch": 9
+    },
+    {
+      "seed": 44,
+      "method": "RF",
+      "path": "/content/drive/MyDrive/AquaEnhance-Research/reports/bhd_matched_training/matched_effnet_multiseed_v1_fixed_init/seed_44/RF/best.pt",
+      "sha256": "6d67f7a0e4b93ef75582eddeea1427f290c055aadcc2ea4a60e594d10ee97d14",
+      "protocol_sha256": "6c607e2efaf914653b77bb6c4eb573f1df7ac4841f8478a6b767d6d463c60d8f",
+      "best_epoch": 9
+    }
+  ],
+  "new_coral_training": 0,
+  "test_n": 223,
+  "test_groups": 189
+}

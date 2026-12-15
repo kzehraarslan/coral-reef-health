@@ -1,0 +1,49 @@
+{
+  "status": "COMPLETED_EXPLORATORY_EXTERNAL_PATCH_TRANSFER",
+  "protocol_sha256": "c4abaa16685bb3274dbc83f8f1c8d5373c23674ef93052c4891a5d1e75b750b8",
+  "full_n": 1565,
+  "conservative_n": 1542,
+  "excluded_n": 23,
+  "predictions": 23475,
+  "new_coral_training": 0,
+  "source_photo_site_ids_verified": false,
+  "historical_external_test_reuse": true,
+  "frozen_checks": {
+    "default": 0,
+    "wb025": 0
+  },
+  "uieb_model_replay": {
+    "development": {
+      "RIDGE": 2.7755575615628914e-17,
+      "RF": 0.0
+    },
+    "validation": {
+      "RIDGE": 1.3877787807814457e-17,
+      "RF": 0.0
+    },
+    "test": {
+      "RIDGE": 2.7755575615628914e-17,
+      "RF": 0.0
+    }
+  },
+  "limitations": [
+    "NOAA previously used",
+    "patch-level dependence unknown",
+    "no dead ground truth",
+    "pHash exclusion not proof of independence",
+    "no inference about population or superiority",
+    "seed SD not confidence interval"
+  ],
+  "output_sha256": {
+    "noaa_cohort.csv": "05646202b4a815d01efc659a5dac8645efc3d16022376ff8c2f493fb68e8c582",
+    "protocol.json": "c4abaa16685bb3274dbc83f8f1c8d5373c23674ef93052c4891a5d1e75b750b8",
+    "enhancement_choices.csv": "18df1a16e2731b3e1da20770745582cfc75e63c03ece3875813f88946bf48ba7",
+    "predictions.csv": "8ae7aa5bff98e4d79b028ab7a24310d0b56c6c6c045392ff37fdef20a71826ad",
+    "metrics_by_seed.csv": "df1abb915b9e5a2a590a73af533dddd1bc01968f523e015e35f06f97f559cc7c",
+    "aggregate.csv": "4cf7f526c4c684319c7aedce78efccdb463b8b659e4d911acdd0dba6555785d5",
+    "contrasts_descriptive.csv": "87dd2faaccdd8eed04764800da10ea5591baf49d9330ec2fd1449861be587cb4",
+    "baselines.csv": "faa9016074906c956a4e180918ce07bca00e393724b0680c41d1c31ddfb90aac",
+    "confusion_matrices.json": "f75810145149e4ac84767a94fdfc3001bd88593329fc2239f28310c5a4081d86",
+    "macro_f1.png": "436e956da860a0c1abb9f4d4a7fe6dae6b2bf457523a9ac639d7c87245a49ffb"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "status": "COMPLETED_SINGLE_SEED_MIXSTYLE_PILOT",
+  "seed": 42,
+  "new_training": 3,
+  "reused_training": 3,
+  "test_inference": 0,
+  "tayrona_inference": 0,
+  "validation_records": 10104,
+  "primary_mean_cross_domain_auc_delta": -0.0053542135422834924,
+  "heuristic_gate_pass": false,
+  "protocol_sha256": "9658737d3820255ff37e9c59d8478f7de3bffa6600f1fe1225cc1259b2e9afe7",
+  "baseline_summary_sha256": "22bd93000497a666b2dd959c2e38b09857321301f35e725caf4c24be603c2ba4",
+  "prior_photometric_summary_sha256": "3a7a6b7429e5f9568acb63ef876e33386d2d56993d10f7662d7ee51ac0492faa",
+  "mixstyle_applied_batches": {
+    "BHD_ONLY": 504,
+    "NOAA_ONLY": 504,
+    "MIXED": 504
+  },
+  "threshold_search": 0,
+  "method_done_sha256": {
+    "BHD_ONLY": "37b070ac8771efdf9811909d987d3c633c3969450081a3b79063c7bc2fe60264",
+    "NOAA_ONLY": "2a92b2b85ea2c2c0e03dac6ed22c3be964acc265762da9aba4da1f71ac63097d",
+    "MIXED": "d65bf5e13d1e60a08e81cd952a6ceb202d25936bc6ee02cf6ef6cdb9d6d5bdc0"
+  },
+  "output_sha256": {
+    "protocol.json": "9658737d3820255ff37e9c59d8478f7de3bffa6600f1fe1225cc1259b2e9afe7",
+    "validation_metrics.csv": "5af8ad723cd2ba25a628d5d40d8a9aa915aac069e933dcb57667518974cf92ca",
+    "validation_predictions.csv": "f855931c162c6fa167d773bdefccc7bf94a40c136b1fa47e23f4d8f2ea41a900",
+    "paired_differences.csv": "f504dad17c2a2a27511e16c8561afe31c413b9f15d7d05a48742ced0c972399a",
+    "training_coverage.csv": "675f95f36ad1eedf2bdc80331b4a2384a9e599c884a61991df47720da1bc9ef6",
+    "validation_auc.png": "f4eb0e9eb5f838476970ba7d8a54e3738c85c9ff73208abd30743881f9a7754a"
+  },
+  "limitations": [
+    "single seed, fixed initialization, exploratory validation",
+    "known validation domains used in prior research",
+    "Tayrona informed research direction; not accessed here",
+    "feature-statistics mixing may alter biological visual cues",
+    "gate is a practical resource decision, not statistical inference"
+  ]
+}

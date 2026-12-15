@@ -1,0 +1,97 @@
+{
+  "project_title": "Su Altı Görüntülerinin İyileştirilmesi ve Mercan Resifi Sağlığının Derin Öğrenme ile Sınıflandırılması",
+  "final_target": "2027-01-10",
+  "as_of": "2026-12-15",
+  "source": "Son onaylanan ana rapor, bölüm 9.1, Tablo 10",
+  "schedule_semantics": "Hedef dönemlerdir; gerçekleşme veya geçmiş tarihli kayıt kanıtı değildir. Resmî BIL402 koşulları doğrulanmış sayılmaz.",
+  "work_packages": [
+    {
+      "id": "WP1",
+      "name": "Problem ve kapsam",
+      "start": "2026-10-01",
+      "end": "2026-10-15",
+      "period": "1–15 Ekim 2026",
+      "expected_output": "Araştırma problemi ve görev tanımı.",
+      "current_status": "Danışman görüşmesi ve konu onayı kullanıcı tarafından tamamlandı olarak bildirildi; resmî onay belgesi varsayılmıyor.",
+      "acceptance": "Kapsam ve başlık ana raporla eşleşir; kullanıcı teyidi kaydedilir.",
+      "status_hint": "review"
+    },
+    {
+      "id": "WP2",
+      "name": "Çözüm yaklaşımı",
+      "start": "2026-10-16",
+      "end": "2026-10-31",
+      "period": "16–31 Ekim 2026",
+      "expected_output": "Yöntem alternatifleri ve sistem kapsamı.",
+      "current_status": "Ana rapor ve yöntem kayıtları mevcut; hedef aralığı fiilî tamamlanma tarihi sayılmaz.",
+      "acceptance": "Görüntü kalitesi ve sınıflandırma hedefleri ayrı; alternatifler ve sınırlılıklar belgelenir.",
+      "status_hint": "review"
+    },
+    {
+      "id": "WP3",
+      "name": "Algoritma tasarımı",
+      "start": "2026-11-01",
+      "end": "2026-11-15",
+      "period": "1–15 Kasım 2026",
+      "expected_output": "Klasik iyileştirme, renk dönüşümü ve yöntem seçimi tasarımı.",
+      "current_status": "A15, CCM ve RF araştırma kayıtları mevcut; Kasım'da gerçekleşmiş çalışma iddiası yok.",
+      "acceptance": "research/notebooks/03–09 ve uieb_final/adaptive/ccm kanıtları izlenebilir; V2 entegrasyon sayılmaz.",
+      "status_hint": "review"
+    },
+    {
+      "id": "WP4",
+      "name": "Veri ve deney tasarımı",
+      "start": "2026-11-16",
+      "end": "2026-11-30",
+      "period": "16–30 Kasım 2026",
+      "expected_output": "Veri ayrımı, etiket uyumu ve karşılaştırma protokolü.",
+      "current_status": "Gruplama, dış kaynak ve çoklu seed protokolleri kayıtlı; tam veri/checkpoint dağıtılmıyor.",
+      "acceptance": "Görevler, splitler, tarihsel test tekrarı ve keşifsel Tayrona ayrılır; veri erişim eksikleri belirtilir.",
+      "status_hint": "review"
+    },
+    {
+      "id": "WP5",
+      "name": "Prototip ve deneyler",
+      "start": "2026-12-01",
+      "end": "2026-12-15",
+      "period": "1–15 Aralık 2026",
+      "expected_output": "V1 prototipi ve deneysel yöntem karşılaştırmaları.",
+      "current_status": "Yerel V1 ve kayıtlı deney karşılaştırmaları mevcut; uzak depo/site/TRACDEX teslimi ayrıca açık.",
+      "acceptance": "V1 testleri, 45 notebook ve 77 kanıt doğrulanır; yerel teslim ile uzaktaki teslim ayrılır.",
+      "status_hint": "review"
+    },
+    {
+      "id": "WP6",
+      "name": "Adaptif servis entegrasyonu",
+      "start": "2026-12-16",
+      "end": "2026-12-23",
+      "period": "16–23 Aralık 2026",
+      "expected_output": "RF seçici, A05/M2C işlem modülü ve eşdeğerlik testleri.",
+      "current_status": "Plan; V2 bu vize entegrasyonunda uygulanmıyor.",
+      "acceptance": "Eğitilmiş RF nesnesi ve gerekli artefaktlar sağlanır; A05/M2C/RF eşdeğerlik testleri geçer.",
+      "status_hint": "open"
+    },
+    {
+      "id": "WP7",
+      "name": "Sistem entegrasyonu ve test",
+      "start": "2026-12-24",
+      "end": "2026-12-31",
+      "period": "24–31 Aralık 2026",
+      "expected_output": "Sınıflandırma prototipi, API ve arayüz testleri.",
+      "current_status": "Plan; mevcut V1 testleri bu paketin tamamlandığı anlamına gelmez.",
+      "acceptance": "Sınıflandırma prototipi ve adaptif servis uçtan uca, kaynaklar ayrı ve kullanıcı akışlarıyla doğrulanır.",
+      "status_hint": "open"
+    },
+    {
+      "id": "WP8",
+      "name": "Son doğrulama ve raporlama",
+      "start": "2027-01-01",
+      "end": "2027-01-10",
+      "period": "1–10 Ocak 2027",
+      "expected_output": "Kabul testleri, demo ve final raporu.",
+      "current_status": "Plan; final hedefi 10 Ocak 2027.",
+      "acceptance": "Kabul testi, demo, final raporu ve kullanıcı tarafından gerçek teslim teyidi; eksikler açıkça raporlanır.",
+      "status_hint": "open"
+    }
+  ]
+}
