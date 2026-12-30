@@ -1,0 +1,285 @@
+{
+  "model_id": "efficientnet_b3_mixed_seed42_epoch8",
+  "scope": "frozen_validation_not_independent_test",
+  "adaptive_sha256": "4daccbc9700dbb3cfced5045c6c92cebbd7e7acdcdc182f6f25bd54dd7493d8a",
+  "classifier_sha256": "bfdaac5e81f5e1f747c95e3e1381d1773f79fa40099e4a0c9af7ff682bbe504d",
+  "n": 1684,
+  "domains": {
+    "BHD": {
+      "v1": {
+        "n": 194,
+        "raw": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "bleached_recall": 1.0,
+          "healthy_recall": 1.0
+        },
+        "enhanced": {
+          "accuracy": 0.9329896907216495,
+          "balanced_accuracy": 0.9335671768707483,
+          "macro_f1": 0.9328451604313673,
+          "bleached_recall": 0.9895833333333334,
+          "healthy_recall": 0.8775510204081632
+        },
+        "delta_balanced_accuracy": -0.0664328231292517,
+        "wrong_to_right": 0,
+        "right_to_wrong": 13,
+        "prediction_flips": 13
+      },
+      "v2": {
+        "n": 194,
+        "raw": {
+          "accuracy": 1.0,
+          "balanced_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "bleached_recall": 1.0,
+          "healthy_recall": 1.0
+        },
+        "enhanced": {
+          "accuracy": 0.9484536082474226,
+          "balanced_accuracy": 0.9486607142857143,
+          "macro_f1": 0.9484481292517006,
+          "bleached_recall": 0.96875,
+          "healthy_recall": 0.9285714285714286
+        },
+        "delta_balanced_accuracy": -0.0513392857142857,
+        "wrong_to_right": 0,
+        "right_to_wrong": 10,
+        "prediction_flips": 10
+      }
+    },
+    "NOAA": {
+      "v1": {
+        "n": 1490,
+        "raw": {
+          "accuracy": 0.8832214765100671,
+          "balanced_accuracy": 0.8670889748549323,
+          "macro_f1": 0.8726120283018868,
+          "bleached_recall": 0.8054545454545454,
+          "healthy_recall": 0.9287234042553192
+        },
+        "enhanced": {
+          "accuracy": 0.7872483221476511,
+          "balanced_accuracy": 0.8072437137330755,
+          "macro_f1": 0.7833049425631704,
+          "bleached_recall": 0.8836363636363637,
+          "healthy_recall": 0.7308510638297873
+        },
+        "delta_balanced_accuracy": -0.05984526112185684,
+        "wrong_to_right": 61,
+        "right_to_wrong": 204,
+        "prediction_flips": 265
+      },
+      "v2": {
+        "n": 1490,
+        "raw": {
+          "accuracy": 0.8832214765100671,
+          "balanced_accuracy": 0.8670889748549323,
+          "macro_f1": 0.8726120283018868,
+          "bleached_recall": 0.8054545454545454,
+          "healthy_recall": 0.9287234042553192
+        },
+        "enhanced": {
+          "accuracy": 0.8530201342281879,
+          "balanced_accuracy": 0.8420212765957447,
+          "macro_f1": 0.8421502511344952,
+          "bleached_recall": 0.8,
+          "healthy_recall": 0.8840425531914894
+        },
+        "delta_balanced_accuracy": -0.025067698259187643,
+        "wrong_to_right": 31,
+        "right_to_wrong": 76,
+        "prediction_flips": 107
+      }
+    }
+  },
+  "historical_raw_label_agreement": 1.0,
+  "report_sha256": "8288dbd1c515f747c688a7e7b49191d9ecfdda6c2f0416c49946f609cfc7c658",
+  "historical_validation_sha256": "cb5520962fa2ffed67afa1fba471158e3d76e6def3b6289455014d0747c354cc",
+  "historical_raw_score_bleached_mean_absolute_difference": 1.404294406259908e-07,
+  "historical_raw_score_bleached_max_absolute_difference": 3.159046173095703e-06,
+  "matched_historical_uids": 1684,
+  "inference_count": 5052,
+  "row_level_analysis": {
+    "BHD": {
+      "n": 194,
+      "reported_groups": 154,
+      "class_counts": {
+        "healthy": 98,
+        "bleached": 96
+      },
+      "confusion_matrix": {
+        "raw": {
+          "bleached": {
+            "bleached": 96,
+            "healthy": 0
+          },
+          "healthy": {
+            "bleached": 0,
+            "healthy": 98
+          }
+        },
+        "v1": {
+          "bleached": {
+            "bleached": 95,
+            "healthy": 1
+          },
+          "healthy": {
+            "bleached": 12,
+            "healthy": 86
+          }
+        },
+        "v2": {
+          "bleached": {
+            "bleached": 93,
+            "healthy": 3
+          },
+          "healthy": {
+            "bleached": 7,
+            "healthy": 91
+          }
+        }
+      },
+      "paired_class_changes": {
+        "raw_to_v1": {
+          "bleached": {
+            "wrong_to_right": 0,
+            "right_to_wrong": 1
+          },
+          "healthy": {
+            "wrong_to_right": 0,
+            "right_to_wrong": 12
+          }
+        },
+        "raw_to_v2": {
+          "bleached": {
+            "wrong_to_right": 0,
+            "right_to_wrong": 3
+          },
+          "healthy": {
+            "wrong_to_right": 0,
+            "right_to_wrong": 7
+          }
+        },
+        "v1_to_v2": {
+          "bleached": {
+            "wrong_to_right": 1,
+            "right_to_wrong": 3
+          },
+          "healthy": {
+            "wrong_to_right": 8,
+            "right_to_wrong": 3
+          }
+        }
+      },
+      "v2_method_strata": {
+        "A05": {
+          "n": 181,
+          "correct_raw": 181,
+          "correct_v1": 170,
+          "correct_v2": 175
+        },
+        "M2C": {
+          "n": 13,
+          "correct_raw": 13,
+          "correct_v1": 11,
+          "correct_v2": 9
+        }
+      }
+    },
+    "NOAA": {
+      "n": 1490,
+      "reported_groups": 1490,
+      "class_counts": {
+        "healthy": 940,
+        "bleached": 550
+      },
+      "confusion_matrix": {
+        "raw": {
+          "bleached": {
+            "bleached": 443,
+            "healthy": 107
+          },
+          "healthy": {
+            "bleached": 67,
+            "healthy": 873
+          }
+        },
+        "v1": {
+          "bleached": {
+            "bleached": 486,
+            "healthy": 64
+          },
+          "healthy": {
+            "bleached": 253,
+            "healthy": 687
+          }
+        },
+        "v2": {
+          "bleached": {
+            "bleached": 440,
+            "healthy": 110
+          },
+          "healthy": {
+            "bleached": 109,
+            "healthy": 831
+          }
+        }
+      },
+      "paired_class_changes": {
+        "raw_to_v1": {
+          "bleached": {
+            "wrong_to_right": 50,
+            "right_to_wrong": 7
+          },
+          "healthy": {
+            "wrong_to_right": 11,
+            "right_to_wrong": 197
+          }
+        },
+        "raw_to_v2": {
+          "bleached": {
+            "wrong_to_right": 20,
+            "right_to_wrong": 23
+          },
+          "healthy": {
+            "wrong_to_right": 11,
+            "right_to_wrong": 53
+          }
+        },
+        "v1_to_v2": {
+          "bleached": {
+            "wrong_to_right": 7,
+            "right_to_wrong": 53
+          },
+          "healthy": {
+            "wrong_to_right": 158,
+            "right_to_wrong": 14
+          }
+        }
+      },
+      "v2_method_strata": {
+        "A05": {
+          "n": 1487,
+          "correct_raw": 1314,
+          "correct_v1": 1171,
+          "correct_v2": 1269
+        },
+        "M2C": {
+          "n": 3,
+          "correct_raw": 2,
+          "correct_v1": 2,
+          "correct_v2": 2
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Historical validation cohort, not independent test.",
+    "Reported groups do not establish independent source photo/site identities.",
+    "No classifier retraining or tuning; raw-trained classifier applied to enhanced inputs.",
+    "V2-selected method strata are observational; they cannot establish causal method superiority or superiority over fixed A05.",
+    "Model scores are uncalibrated; no biological diagnosis."
+  ]
+}

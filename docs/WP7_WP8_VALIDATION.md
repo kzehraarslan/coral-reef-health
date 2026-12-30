@@ -51,11 +51,12 @@ motivates caution and domain-level validation rather than claiming
 improvement. The sample images are converted PNGs, not the hash-verified
 validation originals.
 
-### Full paired validation: executable, awaiting source images
+### Full paired validation: completed; reproduction instructions
 
-The 1,684 validation originals are not available in the current execution
-workspace. Do not substitute the demo images or reconstruct the original
-predictions from saved scores. Run the following in a private Python 3.12
+The 1,684 validation originals were restored and hash-verified in Colab on
+2026-12-30. All 5,052 inferences completed; see [paired results](WP7_PAIRED_RESULTS.md)
+for the verified aggregate results. Do not substitute the demo images or
+reconstruct original predictions from saved scores. Run the following in a private Python 3.12
 environment with the optional classifier dependencies installed and both
 private models. The local run accepts any directory of the original files:
 
@@ -84,7 +85,8 @@ The helper requires the archived BHD/NOAA preparation manifests and
 validation prediction CSV; it verifies their hashes, copies only exact
 matched originals, and downloads only the frozen NOAA validation
 filenames from the archived Hugging Face dataset revision if not cached.
-It has not been executed against Drive here. Then run the evaluator above with `PYTHONPATH=src` prepended to the
+The helper was executed successfully against the archived Drive sources after
+correcting the NOAA manifest digest. To reproduce, run the evaluator above with `PYTHONPATH=src` prepended to the
 Python command, those originals, and the private checkpoint paths. Keep
 per-image reports outside the repository; review only aggregate results
 for publication. No fresh training is required.
@@ -102,8 +104,9 @@ for publication. No fresh training is required.
   clears classification. No horizontal overflow or browser runtime errors.
 - macOS Safari and the actual local user setup still need a final smoke
   test; live deployment was deliberately deferred.
-- Full paired scientific evaluation remains open pending exact validation
-  images. System integration is not a claim of field-ready classification.
+- Full paired scientific validation is complete on the frozen validation cohort.
+  The experiment does not support a classification accuracy gain from enhancement
+  with the frozen model. System integration is not a claim of field-ready classification.
 
 ## Launch on Mac
 
