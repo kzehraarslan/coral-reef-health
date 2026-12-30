@@ -75,3 +75,31 @@ test('invalid numeric state transitions are rejected; errors permit a genuine re
   assert.equal(statusMessage(failed), 'safe message');
   assert.equal(reduce(failed, { type: 'process', id: 3 }).phase, 'processing');
 });
+
+test('switching enhancement mode invalidates old result but preserves source and manual WB', () => {
+  const manual = reduce(done(), { type: 'parameter', id: 3, value: 0.25 });
+  const processing = reduce(manual, { type: 'process', id: 4 });
+  const adaptive = reduce(processing, { type: 'mode', id: 5, value: 'adaptive' });
+  assert.equal(adaptive.enhancementMode, 'adaptive');
+  assert.equal(adaptive.source, asset);
+  assert.equal(adaptive.result, null);
+  assert.equal(adaptive.phase, 'changed');
+  assert.equal(reduce(adaptive, { type: 'processed', id: 4, result: asset }), adaptive);
+  assert.equal(reduce(adaptive, { type: 'parameter', id: 6, value: 0.9 }), adaptive);
+  const completed = reduce(reduce(adaptive, { type: 'process', id: 6 }), {
+    type: 'processed', id: 6, result: { ...asset, adaptive: { method: 'M2C', predictedDelta: 0.01 } },
+  });
+  assert.match(statusMessage(completed), /M2C/);
+  const back = reduce(completed, { type: 'mode', id: 7, value: 'manual' });
+  assert.equal(back.strength, 0.25);
+  assert.equal(back.result, null);
+  assert.equal(back.source, asset);
+});
+
+test('new photo preserves mode; clear returns to default manual mode', () => {
+  const adaptive = reduce(ready(), { type: 'mode', id: 2, value: 'adaptive' });
+  const next = reduce(adaptive, { type: 'upload', id: 3 });
+  assert.equal(next.enhancementMode, 'adaptive');
+  assert.equal(next.result, null);
+  assert.equal(reduce(next, { type: 'clear', id: 4 }).enhancementMode, 'manual');
+});
