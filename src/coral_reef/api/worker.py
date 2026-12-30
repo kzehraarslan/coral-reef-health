@@ -13,6 +13,8 @@ def process_image(
     max_pixels: int,
     wb_strength: float | None,
     channel: Connection,
+    *,
+    adaptive_model_path: str | None = None,
 ) -> None:
     try:
         # Heavy imports and decoding remain inside the killable worker.
@@ -28,12 +30,31 @@ def process_image(
         cv2.setNumThreads(1)
         image = decode_image(Path(source), media_type, max_pixels)
         height, width = image.shape[:2]
-        if wb_strength is not None:
+        metadata = {}
+        if adaptive_model_path is not None:
+            from coral_reef.preprocessing.adaptive_selector import (
+                enhance_adaptive,
+                load_frozen_selector,
+            )
+
+            try:
+                selector = load_frozen_selector(adaptive_model_path)
+            except (OSError, ValueError) as exc:
+                raise ImageRequestError(
+                    "adaptive_unavailable", "Adaptif model şu anda kullanılamıyor.", 503
+                ) from exc
+            result = enhance_adaptive(image, selector)
+            image = result.image
+            metadata = {
+                "method": result.method,
+                "predicted_delta": result.predicted_delta,
+            }
+        elif wb_strength is not None:
             image = preprocess_underwater(
                 image, PreprocessingConfig(wb_strength=wb_strength)
             )
         Path(output).write_bytes(encode_png(image))
-        channel.send({"ok": True, "width": width, "height": height})
+        channel.send({"ok": True, "width": width, "height": height, **metadata})
     except ImageRequestError as exc:
         channel.send(
             {
