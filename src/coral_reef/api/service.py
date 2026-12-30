@@ -24,6 +24,11 @@ class ProcessingService:
         self.worker = worker
         self.active = 0
         self.adaptive_model_path = os.environ.get("AQUAENHANCE_ADAPTIVE_MODEL_PATH")
+        self.classifier_model_path = (
+            None
+            if os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+            else os.environ.get("AQUAENHANCE_CLASSIFIER_MODEL_PATH")
+        )
 
     async def run(
         self,
@@ -52,6 +57,18 @@ class ProcessingService:
             result["predicted_delta"],
         )
 
+    async def run_classification(self, request: Request, media_type: str) -> dict:
+        if not self.classifier_model_path:
+            raise ImageRequestError(
+                "classifier_unavailable",
+                "Sınıflandırma modeli şu anda kullanılamıyor.",
+                503,
+            )
+        _, result = await self._run(
+            request, media_type, None, classifier_model_path=self.classifier_model_path
+        )
+        return result["classification"]
+
     async def _run(
         self,
         request: Request,
@@ -59,6 +76,7 @@ class ProcessingService:
         strength: float | None,
         *,
         adaptive_model_path: str | None = None,
+        classifier_model_path: str | None = None,
     ) -> tuple[bytes, dict]:
         # No await separates admission from increment on the ASGI event loop.
         if self.active >= self.limits.max_active_requests:
@@ -82,7 +100,10 @@ class ProcessingService:
                     media_type,
                     strength,
                     adaptive_model_path=adaptive_model_path,
+                    classifier_model_path=classifier_model_path,
                 )
+                if classifier_model_path is not None:
+                    return b"", result
                 # A valid RGB8 PNG is bounded by pixel count plus encoding overhead.
                 if output.stat().st_size > self.limits.max_pixels * 4 + 1024 * 1024:
                     raise ImageRequestError(
@@ -128,12 +149,15 @@ class ProcessingService:
         strength: float | None,
         *,
         adaptive_model_path: str | None = None,
+        classifier_model_path: str | None = None,
     ) -> dict:
         context = multiprocessing.get_context("spawn")
         receive, send = context.Pipe(duplex=False)
         process = context.Process(
             target=(
-                partial(self.worker, adaptive_model_path=adaptive_model_path)
+                partial(self.worker, classifier_model_path=classifier_model_path)
+                if classifier_model_path is not None
+                else partial(self.worker, adaptive_model_path=adaptive_model_path)
                 if adaptive_model_path is not None
                 else self.worker
             ),

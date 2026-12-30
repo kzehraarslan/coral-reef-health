@@ -1,7 +1,8 @@
 # WP7.1 — Frozen binary coral classifier
 
-This is an optional, local-only inference prototype. It does not change
-the enhancement API, the frontend, or Render deployment. It uses **original
+This is an optional, local-only inference prototype. WP7.2–7.3 add a
+separate classifier endpoint and panel to the existing enhancement workflow;
+Render deployment remains unchanged. It uses **original
 RGB pixels**, never the enhanced output by default.
 
 ## Frozen model and scope
@@ -91,5 +92,5 @@ loading, preprocessing parity, and score parity against a separately
 constructed notebook-reference model on two deterministic input arrays.
 Three repository sample images also produced finite inference scores.
 This does not verify inference parity against the historic CUDA runtime
-on validation images. macOS classifier execution and the end-to-end API/UI
-integration remain next steps.
+on validation images. macOS classifier execution remains to be verified. See the WP7 implementation
+and validation record in [WP7_WP8_VALIDATION.md](WP7_WP8_VALIDATION.md).

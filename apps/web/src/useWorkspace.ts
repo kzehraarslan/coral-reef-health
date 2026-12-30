@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react';
-import { ApiError, requestImage } from './api.ts';
+import { ApiError, requestClassification, requestImage } from './api.ts';
 import type { Action, EnhancementMode, ImageAsset } from './state.ts';
 import { initialState, workspaceReducer } from './state.ts';
 
@@ -89,7 +89,7 @@ export function useWorkspace() {
 
   async function process() {
     const current = latest.current;
-    if (!current.source || current.phase === 'processing') return;
+    if (!current.source || current.phase === 'processing' || current.classification.phase === 'running') return;
     const id = invalidate();
     const controller = new AbortController();
     pending.current = controller;
@@ -122,6 +122,24 @@ export function useWorkspace() {
       if (id === sequence.current) pending.current = null;
     }
   }
+  async function classify() {
+    const current = latest.current;
+    if (!current.source || current.phase === 'processing' || current.classification.phase === 'running') return;
+    const id = invalidate();
+    const controller = new AbortController();
+    pending.current = controller;
+    send({ type: 'classify', id });
+    try {
+      const result = await requestClassification(current.source.blob, controller.signal);
+      if (id !== sequence.current || controller.signal.aborted) return;
+      send({ type: 'classified', id, result });
+    } catch (error) {
+      if (id !== sequence.current || controller.signal.aborted) return;
+      send({ type: 'classificationFailed', id, message: error instanceof ApiError ? error.message : new ApiError('invalid_response').message });
+    } finally {
+      if (id === sequence.current) pending.current = null;
+    }
+  }
   function setEnhancementMode(value: EnhancementMode) {
     if (value === latest.current.enhancementMode) return;
     send({ type: 'mode', id: invalidate(), value });
@@ -138,5 +156,5 @@ export function useWorkspace() {
   function clear() {
     send({ type: 'clear', id: invalidate() });
   }
-  return { state, upload, uploadSample, process, setStrength, setEnhancementMode, reset, clear };
+  return { state, upload, uploadSample, process, classify, setStrength, setEnhancementMode, reset, clear };
 }

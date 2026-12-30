@@ -1,7 +1,8 @@
-import type { AdaptiveMetadata } from './state.ts';
+import type { AdaptiveMetadata, ClassificationResult } from './state.ts';
 import { MAX_PIXELS, MAX_UPLOAD_BYTES } from './state.ts';
 
 const messages: Record<string, string> = {
+  classifier_unavailable: 'Mercan sınıflandırma modeli şu anda kullanılamıyor.',
   adaptive_unavailable: 'Adaptif model şu anda kullanılamıyor. Manuel modu seçebilir veya daha sonra yeniden deneyebilirsiniz.',
   busy: 'Başka bir işlem sürüyor. Biraz sonra yeniden deneyin.',
   upload_limit: `Dosya en fazla ${MAX_UPLOAD_BYTES / (1024 * 1024)} MiB olabilir.`,
@@ -117,6 +118,60 @@ export async function requestImage(
     const blob = await response.blob();
     if (!blob.size || blob.size > MAX_UPLOAD_BYTES) throw new ApiError('invalid_response');
     return adaptive ? { blob, width, height, adaptive } : { blob, width, height };
+  } catch (error) {
+    if (timedOut) throw new ApiError('timeout');
+    if (signal.aborted || error instanceof ApiError) throw error;
+    throw new ApiError('network');
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', forwardAbort);
+  }
+}
+
+export async function requestClassification(
+  image: Blob,
+  signal: AbortSignal,
+  fetcher: Fetcher = fetch,
+): Promise<ClassificationResult> {
+  if (!image.size) throw new ApiError('empty_upload');
+  if (image.size > MAX_UPLOAD_BYTES) throw new ApiError('upload_limit');
+  if (!['image/png', 'image/jpeg'].includes(image.type)) throw new ApiError('media_type');
+  const controller = new AbortController();
+  const forwardAbort = () => controller.abort(signal.reason);
+  if (signal.aborted) forwardAbort();
+  signal.addEventListener('abort', forwardAbort, { once: true });
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 70_000);
+  try {
+    let response: Response | undefined;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      controller.signal.throwIfAborted();
+      response = await fetcher('/api/classify', {
+        method: 'POST', body: image, headers: { 'Content-Type': image.type },
+        signal: controller.signal, cache: 'no-store', credentials: 'same-origin',
+      });
+      if (response.status !== 429 || attempt === 2) break;
+      await response.body?.cancel();
+      await wait(1000, controller.signal);
+    }
+    if (!response?.ok) {
+      const body = await response?.json().catch(() => null);
+      throw new ApiError(typeof body?.error?.code === 'string' ? body.error.code : 'invalid_response');
+    }
+    if (!response.headers.get('Content-Type')?.startsWith('application/json'))
+      throw new ApiError('invalid_response');
+    const body = await response.json().catch(() => null);
+    const a = body?.score_bleached;
+    const b = body?.score_healthy;
+    if (
+      body?.model_id !== 'efficientnet_b3_mixed_seed42_epoch8' ||
+      typeof a !== 'number' || typeof b !== 'number' ||
+      !Number.isFinite(a) || !Number.isFinite(b) ||
+      a < 0 || a > 1 || b < 0 || b > 1 || Math.abs(a + b - 1) > 1e-6 ||
+      (body.label !== 'bleached' && body.label !== 'healthy') ||
+      (body.label === 'bleached' ? a < b : b < a)
+    ) throw new ApiError('invalid_response');
+    return { model_id: body.model_id, label: body.label, score_bleached: a, score_healthy: b };
   } catch (error) {
     if (timedOut) throw new ApiError('timeout');
     if (signal.aborted || error instanceof ApiError) throw error;

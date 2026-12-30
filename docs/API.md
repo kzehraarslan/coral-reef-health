@@ -85,3 +85,19 @@ Turkish messages. Typical statuses:
 Intentional browser cancellation invalidates the request and is not presented
 as a processing failure. A late response must be ignored by the client. The
 frontend retries a busy slot at most twice to allow cancelled-worker cleanup.
+
+## Local-only classifier (WP7)
+
+`POST /api/classify` uses the same raw PNG/JPEG request contract, decoding,
+admission limit, isolated worker, cancellation, deadlines and temporary-file
+cleanup as enhancement. It accepts no query parameters. Install the optional
+classifier dependencies and set `AQUAENHANCE_CLASSIFIER_MODEL_PATH` to the
+verified private checkpoint before starting the service on loopback. Without
+the model or dependencies, or with an invalid checkpoint, it returns
+`503 classifier_unavailable`; it is explicitly disabled for Render.
+Successful JSON responses contain `model_id`, `label` (bleached or healthy),
+`score_bleached` and `score_healthy`; no image or path is returned.
+The scores are not calibrated probabilities. The application sends the
+normalized original RGB image, never the enhancement output. The API does
+not independently know the provenance of arbitrary submitted pixels.
+See [CLASSIFIER_V1.md](CLASSIFIER_V1.md) for scope and local setup.

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, CSSProperties, DragEvent, FormEvent, ReactNode } from 'react';
+import { ClassificationPanel } from './ClassificationPanel.tsx';
 import { Icon } from './Icon.tsx';
 import { Modal } from './Modal.tsx';
 import type { ImageAsset } from './state.ts';
@@ -80,7 +81,7 @@ function Photograph({
 }
 
 export default function App() {
-  const { state, upload, uploadSample, process, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
+  const { state, upload, uploadSample, process, classify, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
   const [view, setView] = useState<'welcome' | 'workspace'>('workspace');
   const [dragging, setDragging] = useState(false);
   const [mode, setMode] = useState<'side' | 'slider'>('side');
@@ -93,6 +94,8 @@ export default function App() {
   const dragDepth = useRef(0);
   const loading = state.phase === 'uploading';
   const busy = state.phase === 'processing';
+  const classifying = state.classification.phase === 'running';
+  const classifierVisible = import.meta.env.VITE_PUBLIC_DEMO !== '1';
   const adaptive = state.enhancementMode === 'adaptive';
   const selectedMethod = state.result?.adaptive;
   const workspace = state.source !== null && view === 'workspace';
@@ -493,7 +496,7 @@ export default function App() {
                     className="button button-aqua"
                     type="submit"
                     id="enhance-btn"
-                    disabled={busy}
+                    disabled={busy || classifying}
                   >
                     {busy ? 'İşleniyor…' : 'Görüntüyü iyileştir'}
                     <Icon name="arrow" />
@@ -528,6 +531,9 @@ export default function App() {
                   )}
                 </div>
               </form>
+              {classifierVisible && (
+                <ClassificationPanel state={state.classification} disabled={busy} onAnalyze={() => void classify()} />
+              )}
               <div className="workspace-footnote">
                 <span>Önizleme büyür; dosya çözünürlüğü korunur.</span>
                 <button type="button" onClick={() => fileInput.current?.click()}>
@@ -578,7 +584,7 @@ export default function App() {
           </p>
           <p>
             İşlem renk ve kontrastı değiştirir. Fiziksel renk doğruluğu veya sınıflandırma başarısı
-            artışı garanti edilmez. Araç mercan sağlığı sınıflandırması yapmaz. İnce dokular ve
+            artışı garanti edilmez. Mercan analizi yalnız orijinal görüntüyü kullanır; beyazlaşmış ve sağlıklı sınıflarıyla sınırlı bir araştırma prototipidir, biyolojik teşhis değildir. İnce dokular ve
             ayrıntılar azalabilir; bu etki kontrollü yöntem değerlendirmesi gerektirir.
           </p>
           <p>

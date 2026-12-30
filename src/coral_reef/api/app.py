@@ -197,6 +197,28 @@ def create_app(
             )
         return await image_response(request, None, adaptive=True)
 
+    @application.post("/api/classify")
+    async def classify(request: Request):
+        if request.query_params:
+            raise ImageRequestError(
+                "parameters", "Desteklenmeyen istek parametresi.", 400
+            )
+        if render_host:
+            raise ImageRequestError(
+                "classifier_unavailable",
+                "Sınıflandırma modeli şu anda kullanılamıyor.",
+                503,
+            )
+        media_type = (
+            request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        )
+        if media_type not in SUPPORTED_FORMATS:
+            raise ImageRequestError(
+                "media_type", "Yalnız PNG ve JPEG dosyaları destekleniyor.", 415
+            )
+        result = await service.run_classification(request, media_type)
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
     build = frontend or Path(__file__).resolve().parents[3] / "apps/web/dist"
     if (build / "index.html").is_file():
         application.mount(

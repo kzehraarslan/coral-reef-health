@@ -15,6 +15,7 @@ def process_image(
     channel: Connection,
     *,
     adaptive_model_path: str | None = None,
+    classifier_model_path: str | None = None,
 ) -> None:
     try:
         # Heavy imports and decoding remain inside the killable worker.
@@ -30,6 +31,25 @@ def process_image(
         cv2.setNumThreads(1)
         image = decode_image(Path(source), media_type, max_pixels)
         height, width = image.shape[:2]
+        if classifier_model_path is not None:
+            from dataclasses import asdict
+
+            try:
+                import torch
+
+                from coral_reef.classification.inference import load_classifier
+
+                torch.set_num_threads(1)
+                classifier = load_classifier(classifier_model_path)
+            except (ImportError, OSError, ValueError, RuntimeError) as exc:
+                raise ImageRequestError(
+                    "classifier_unavailable",
+                    "Sınıflandırma modeli şu anda kullanılamıyor.",
+                    503,
+                ) from exc
+            result = classifier.predict(image)
+            channel.send({"ok": True, "classification": asdict(result)})
+            return
         metadata = {}
         if adaptive_model_path is not None:
             from coral_reef.preprocessing.adaptive_selector import (
