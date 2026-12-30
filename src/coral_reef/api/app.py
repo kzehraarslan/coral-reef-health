@@ -114,7 +114,9 @@ def create_app(
     async def health():
         return JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
 
-    async def image_response(request: Request, strength: float | None) -> Response:
+    async def image_response(
+        request: Request, strength: float | None, *, adaptive: bool = False
+    ) -> Response:
         media_type = (
             request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         )
@@ -122,14 +124,22 @@ def create_app(
             raise ImageRequestError(
                 "media_type", "Yalnız PNG ve JPEG dosyaları destekleniyor.", 415
             )
-        payload, width, height = await service.run(request, media_type, strength)
+        if adaptive:
+            payload, width, height, method, delta = await service.run_adaptive(
+                request, media_type
+            )
+        else:
+            payload, width, height = await service.run(request, media_type, strength)
         headers = {
             "Cache-Control": "no-store",
             "Content-Disposition": 'attachment; filename="aquaenhance.png"',
             "X-Image-Width": str(width),
             "X-Image-Height": str(height),
         }
-        if strength is not None:
+        if adaptive:
+            headers["X-Enhancement-Method"] = method
+            headers["X-Predicted-SSIM-Delta"] = str(delta)
+        elif strength is not None:
             headers["X-WB-Strength"] = str(strength)
         return Response(payload, media_type="image/png", headers=headers)
 
@@ -162,6 +172,14 @@ def create_app(
                 "wb_strength", "Beyaz dengesi 0 ile 1 arasında bir sayı olmalı."
             )
         return await image_response(request, strength)
+
+    @application.post("/api/enhance/adaptive")
+    async def enhance_adaptive(request: Request):
+        if request.query_params:
+            raise ImageRequestError(
+                "parameters", "Desteklenmeyen istek parametresi.", 400
+            )
+        return await image_response(request, None, adaptive=True)
 
     build = frontend or Path(__file__).resolve().parents[3] / "apps/web/dist"
     if (build / "index.html").is_file():
