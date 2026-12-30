@@ -74,7 +74,7 @@ function Photograph({
 }
 
 export default function App() {
-  const { state, upload, uploadSample, process, setStrength, reset, clear } = useWorkspace();
+  const { state, upload, uploadSample, process, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
   const [view, setView] = useState<'welcome' | 'workspace'>('workspace');
   const [dragging, setDragging] = useState(false);
   const [mode, setMode] = useState<'side' | 'slider'>('side');
@@ -87,6 +87,8 @@ export default function App() {
   const dragDepth = useRef(0);
   const loading = state.phase === 'uploading';
   const busy = state.phase === 'processing';
+  const adaptive = state.enhancementMode === 'adaptive';
+  const selectedMethod = state.result?.adaptive;
   const workspace = state.source !== null && view === 'workspace';
   const displayedImage =
     viewer === 'source' ? state.source : viewer === 'result' ? state.result : null;
@@ -394,40 +396,85 @@ export default function App() {
                 </div>
               )}
               <form className="processing-bar glass" onSubmit={submit}>
-                <div className="method-summary">
-                  <span className="method-orbit" aria-hidden="true">
-                    <Icon name="compare" />
-                  </span>
-                  <div>
-                    <strong>Klasik iyileştirme</strong>
-                    <span>Renk dengesi ve kontrast</span>
-                  </div>
+                <div className="enhancement-mode">
+                  <span className="control-label">İyileştirme modu</span>
+                  <fieldset className="comparison-switch">
+                    <legend className="visually-hidden">İyileştirme modu</legend>
+                    <button
+                      type="button"
+                      aria-pressed={!adaptive}
+                      onClick={() => {
+                        setViewer(null);
+                        setEnhancementMode('manual');
+                      }}
+                    >
+                      Manuel (V1)
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={adaptive}
+                      onClick={() => {
+                        setViewer(null);
+                        setEnhancementMode('adaptive');
+                      }}
+                    >
+                      Adaptif (V2)
+                    </button>
+                  </fieldset>
                 </div>
-                <div className="balance-control">
-                  <div className="control-label">
-                    <label htmlFor="wb-range">Beyaz dengesi</label>
-                    <output htmlFor="wb-range">
-                      {state.strength.toLocaleString('tr-TR', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
-                    </output>
+                {adaptive ? (
+                  <div className="balance-control adaptive-summary" aria-live="polite">
+                    {selectedMethod ? (
+                      <>
+                        <strong>Seçilen yöntem: {selectedMethod.method}</strong>
+                        <span>
+                          {selectedMethod.method === 'A05'
+                            ? 'Maskeli beyaz dengesi + CLAHE'
+                            : 'Renk düzeltme matrisi + CLAHE'}
+                        </span>
+                        <span>
+                          Tahmini SSIM farkı (M2C − A05):{' '}
+                          {selectedMethod.predictedDelta.toLocaleString('tr-TR', {
+                            maximumSignificantDigits: 5,
+                            signDisplay: 'exceptZero',
+                          })}
+                        </span>
+                        <small>Ölçülmüş kalite skoru değildir.</small>
+                      </>
+                    ) : (
+                      <>
+                        <strong>Otomatik yöntem seçimi</strong>
+                        <span>Random Forest, A05 ve M2C arasından görüntüye uygun yöntemi seçer.</span>
+                      </>
+                    )}
                   </div>
-                  <input
-                    id="wb-range"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={state.strength}
-                    onChange={(event) => changeStrength(Number(event.currentTarget.value))}
-                  />
-                  <div className="range-ends" aria-hidden="true">
-                    <span>Yumuşak</span>
-                    <span>Güçlü</span>
+                ) : (
+                  <div className="balance-control">
+                    <div className="control-label">
+                      <label htmlFor="wb-range">Beyaz dengesi</label>
+                      <output htmlFor="wb-range">
+                        {state.strength.toLocaleString('tr-TR', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </output>
+                    </div>
+                    <input
+                      id="wb-range"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value={state.strength}
+                      onChange={(event) => changeStrength(Number(event.currentTarget.value))}
+                    />
+                    <div className="range-ends" aria-hidden="true">
+                      <span>Yumuşak</span>
+                      <span>Güçlü</span>
+                    </div>
                   </div>
-                </div>
-                <div className="processing-actions">
+                )}
+                <div className={`processing-actions${adaptive ? ' adaptive-actions' : ''}`}>
                   <button
                     className="button button-aqua"
                     type="submit"
@@ -437,17 +484,19 @@ export default function App() {
                     {busy ? 'İşleniyor…' : 'Görüntüyü iyileştir'}
                     <Icon name="arrow" />
                   </button>
-                  <button
-                    className="icon-button reset-button"
-                    type="button"
-                    onClick={() => {
-                      setViewer(null);
-                      reset();
-                    }}
-                    aria-label="Beyaz dengesini sıfırla"
-                  >
-                    <Icon name="reset" />
-                  </button>
+                  {!adaptive && (
+                    <button
+                      className="icon-button reset-button"
+                      type="button"
+                      onClick={() => {
+                        setViewer(null);
+                        reset();
+                      }}
+                      aria-label="Beyaz dengesini sıfırla"
+                    >
+                      <Icon name="reset" />
+                    </button>
+                  )}
                   {state.result ? (
                     <a
                       className="button button-pearl"
@@ -504,8 +553,14 @@ export default function App() {
       {method && (
         <Modal title="Yöntem ve sınırlar" onClose={() => setMethod(false)}>
           <p>
-            Bilateral filtre (çap 9, sigma 75/75) → kısmi Gray World beyaz dengesi (varsayılan 0,50)
+            Manuel (V1): Bilateral filtre (çap 9, sigma 75/75) → kısmi Gray World beyaz dengesi (varsayılan 0,50)
             → doğrudan gamma (0,85) → LAB-L CLAHE (limit 2, 8 × 8 ızgara).
+          </p>
+          <p>
+            Adaptif (V2): dondurulmuş Random Forest modeli orijinal görüntünün 18 özelliğini
+            kullanarak A05 (maskeli beyaz dengesi + CLAHE) veya M2C (renk düzeltme matrisi +
+            CLAHE) yöntemini seçer. Tahmin edilen SSIM farkı iki aday arasındaki model
+            tahminidir; ölçülmüş SSIM veya güven olasılığı değildir.
           </p>
           <p>
             İşlem renk ve kontrastı değiştirir. Fiziksel renk doğruluğu veya sınıflandırma başarısı
