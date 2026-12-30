@@ -69,10 +69,13 @@ python scripts/evaluate_classifier_enhancement.py \
 ```
 
 For the original Google Drive/Colab workflow, mount Drive and run the
-optional recovery helper from the repo with the project installed:
+optional recovery helper from the repo. The historical Colab runtime used
+Python 3.13; do not install the Python-3.12-only application package there.
+Use the source directory on PYTHONPATH and the original notebook environment
+with the pinned torch/torchvision/timm versions plus compatible OpenCV:
 
 ```sh
-python scripts/prepare_classifier_validation_colab.py \
+PYTHONPATH=src python scripts/prepare_classifier_validation_colab.py \
   --drive /content/drive/MyDrive \
   --output /content/wp7_validation_originals
 ```
@@ -81,8 +84,8 @@ The helper requires the archived BHD/NOAA preparation manifests and
 validation prediction CSV; it verifies their hashes, copies only exact
 matched originals, and downloads only the frozen NOAA validation
 filenames from the archived Hugging Face dataset revision if not cached.
-It has not been executed against Drive here. Then use the evaluator
-above with those originals and the private checkpoint paths. Keep
+It has not been executed against Drive here. Then run the evaluator above with `PYTHONPATH=src` prepended to the
+Python command, those originals, and the private checkpoint paths. Keep
 per-image reports outside the repository; review only aggregate results
 for publication. No fresh training is required.
 
