@@ -11,7 +11,7 @@ from coral_reef.classification.evaluation import load_validation, sha
 REPO = "NMFS-OSI/NOAA-PIFSC-ESD-CORAL-Bleaching-Dataset"
 REVISION = "8175d66ef0346795ace415b8b3950ee612ae1463"
 BHD_CSV_SHA = "94769dd17c38f07a9e4c2836d2fd2a8258fb615f8fd687b318cf5d871a39a671"
-NOAA_CSV_SHA = "c7c4ed0de83079a5e928bd078c7199bc6d263356de66081b204c61c3ce433"
+NOAA_CSV_SHA = "c7c4ed0de83079a5e928bd078c7199bc6d263356de66081b204c61c34c3ce433"
 
 
 def read_manifest(path, digest):
