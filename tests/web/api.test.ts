@@ -86,3 +86,39 @@ test('cancellation during busy backoff prevents another transport request', asyn
   await assert.rejects(requestImage('prepare', image, 0.5, controller.signal, fetcher), { name: 'AbortError' });
   assert.equal(calls, 1);
 });
+
+test('adaptive API sends no WB parameter and accepts only verified method metadata', async () => {
+  for (const [method, delta] of [['A05', '-0.03'], ['A05', '0'], ['M2C', '0.02']]) {
+    const result = await requestImage('enhance/adaptive', image, 0.25, new AbortController().signal, async (url, options) => {
+      assert.equal(url, '/api/enhance/adaptive');
+      assert.equal(options?.body, image);
+      const response = png();
+      response.headers.set('X-Enhancement-Method', method);
+      response.headers.set('X-Predicted-SSIM-Delta', delta);
+      return response;
+    });
+    assert.deepEqual(result.adaptive, { method, predictedDelta: Number(delta) });
+  }
+});
+
+test('adaptive response fails closed for missing, invalid or contradictory metadata', async () => {
+  for (const [method, delta] of [[null, '0'], ['A05', null], ['A05', ''], ['M2C', 'NaN'], ['M2C', '0'], ['A05', '0.1'], ['unknown', '0'], ['M2C', 'Infinity']]) {
+    const response = png();
+    if (method !== null) response.headers.set('X-Enhancement-Method', method);
+    if (delta !== null) response.headers.set('X-Predicted-SSIM-Delta', delta);
+    await assert.rejects(requestImage('enhance/adaptive', image, 0.5, new AbortController().signal, async () => response), { code: 'invalid_response' });
+  }
+});
+
+test('model unavailable is explicit and does not silently submit a manual request', async () => {
+  let calls = 0;
+  await assert.rejects(
+    requestImage('enhance/adaptive', image, 0.5, new AbortController().signal, async (url) => {
+      assert.equal(url, '/api/enhance/adaptive');
+      calls += 1;
+      return Response.json({ error: { code: 'adaptive_unavailable', message: '/private/model.json' } }, { status: 503 });
+    }),
+    (error: unknown) => error instanceof ApiError && error.code === 'adaptive_unavailable' && !error.message.includes('/private'),
+  );
+  assert.equal(calls, 1);
+});
