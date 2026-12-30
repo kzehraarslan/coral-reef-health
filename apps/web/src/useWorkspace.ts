@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef } from 'react';
 import { ApiError, requestClassification, requestImage } from './api.ts';
-import type { Action, EnhancementMode, ImageAsset } from './state.ts';
+import type { Action, ClassificationMode, EnhancementMode, ImageAsset } from './state.ts';
 import { initialState, workspaceReducer } from './state.ts';
 
 export function useWorkspace() {
@@ -130,7 +130,7 @@ export function useWorkspace() {
     pending.current = controller;
     send({ type: 'classify', id });
     try {
-      const result = await requestClassification(current.source.blob, controller.signal);
+      const result = await requestClassification(current.source.blob, controller.signal, fetch, current.classificationMode);
       if (id !== sequence.current || controller.signal.aborted) return;
       send({ type: 'classified', id, result });
     } catch (error) {
@@ -139,6 +139,11 @@ export function useWorkspace() {
     } finally {
       if (id === sequence.current) pending.current = null;
     }
+  }
+  function setClassificationMode(value: ClassificationMode) {
+    const current = latest.current;
+    if (current.phase === 'processing' || current.phase === 'uploading' || current.classification.phase === 'running' || current.classificationMode === value) return;
+    send({ type: 'classificationMode', id: invalidate(), value });
   }
   function setEnhancementMode(value: EnhancementMode) {
     if (value === latest.current.enhancementMode) return;
@@ -156,5 +161,5 @@ export function useWorkspace() {
   function clear() {
     send({ type: 'clear', id: invalidate() });
   }
-  return { state, upload, uploadSample, process, classify, setStrength, setEnhancementMode, reset, clear };
+  return { state, upload, uploadSample, process, classify, setClassificationMode, setStrength, setEnhancementMode, reset, clear };
 }

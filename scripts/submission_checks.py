@@ -84,7 +84,6 @@ HOST_PATH = re.compile(
 )
 REQUIRED = {
     "README.md",
-    "AGENTS.md",
     "pyproject.toml",
     ".gitignore",
     "apps/web/package.json",

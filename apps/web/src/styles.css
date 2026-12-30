@@ -1475,3 +1475,16 @@ dialog::backdrop {
 }
 
 .classification-score-label { margin: 0; font-size: 12px; color: #d0edf1; }
+
+.classification-mode { margin-top: 16px; width: fit-content; max-width: 100%; }
+.classification-panel .class-healthy { --class-color: #75e5b0; }
+.classification-panel .class-bleached { --class-color: #ffd09a; }
+.classification-panel .class-dead { --class-color: #d8dce9; }
+.classification-verdict strong[class] { color: var(--class-color); }
+.classification-score meter { accent-color: var(--class-color); }
+.classification-score meter::-webkit-meter-optimum-value { background: var(--class-color); }
+.classification-score meter::-moz-meter-bar { background: var(--class-color); }
+@media (max-width: 600px) {
+  .classification-mode { width: 100%; }
+  .classification-mode button { flex: 1; white-space: normal; }
+}

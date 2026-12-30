@@ -11,9 +11,9 @@ Kahramanmaraş Sütçü İmam Üniversitesi — Bilgisayar Mühendisliği, BIL40
 ## Güncel durum
 
 - V1 görüntü iyileştirme uygulaması React/TypeScript ve FastAPI ile geliştirilmiş ve Render üzerinde yayımlanmıştır.
-- 45 araştırma notebooku ve 77 seçilmiş deney kanıtı, araştırma sonuçlarının izlenebilirliğini sağlar.
-- Adaptif RF/A05/M2C yaklaşımı deneysel olarak değerlendirilmiştir. Servis entegrasyonu sonraki geliştirme aşamasındadır.
-- Çok kaynaklı ikili sınıflandırma ve mimari ablasyon deneyleri tamamlanmıştır. Yeni bağımsız dış kaynak doğrulaması planlanmaktadır.
+- 45 araştırma notebooku ve 78 seçilmiş deney kanıtı, araştırma sonuçlarının izlenebilirliğini sağlar.
+- Adaptif RF/A05/M2C yaklaşımı yerel V2 servisine entegre edilmiştir; canlı sürüm değiştirilmemiştir.
+- Yerel analiz, BHD üç sınıflı ve BHD + NOAA ikili EfficientNet-B3 modellerini ayrı seçeneklerle sunar. Yeni bağımsız dış kaynak doğrulaması yapılmamıştır.
 
 ## Mimari
 

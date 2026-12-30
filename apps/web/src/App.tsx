@@ -81,7 +81,7 @@ function Photograph({
 }
 
 export default function App() {
-  const { state, upload, uploadSample, process, classify, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
+  const { state, upload, uploadSample, process, classify, setClassificationMode, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
   const [view, setView] = useState<'welcome' | 'workspace'>('workspace');
   const [dragging, setDragging] = useState(false);
   const [mode, setMode] = useState<'side' | 'slider'>('side');
@@ -532,7 +532,7 @@ export default function App() {
                 </div>
               </form>
               {classifierVisible && (
-                <ClassificationPanel state={state.classification} disabled={busy} onAnalyze={() => void classify()} />
+                <ClassificationPanel state={state.classification} mode={state.classificationMode} onModeChange={setClassificationMode} disabled={busy} onAnalyze={() => void classify()} />
               )}
               <div className="workspace-footnote">
                 <span>Önizleme büyür; dosya çözünürlüğü korunur.</span>
@@ -584,7 +584,7 @@ export default function App() {
           </p>
           <p>
             İşlem renk ve kontrastı değiştirir. Fiziksel renk doğruluğu veya sınıflandırma başarısı
-            artışı garanti edilmez. Mercan analizi yalnız orijinal görüntüyü kullanır; beyazlaşmış ve sağlıklı sınıflarıyla sınırlı bir araştırma prototipidir, biyolojik teşhis değildir. İnce dokular ve
+            artışı garanti edilmez. Mercan analizi yalnız orijinal görüntüyü kullanır; BHD üzerinde üç sınıflı (sağlıklı, beyazlaşmış, ölü) ve BHD + NOAA üzerinde iki sınıflı araştırma modelleri sunar. İki mod farklı etiket uzaylarına ve veri kaynaklarına sahiptir; skorlar kalibre edilmemiştir, biyolojik teşhis değildir. İnce dokular ve
             ayrıntılar azalabilir; bu etki kontrollü yöntem değerlendirmesi gerektirir.
           </p>
           <p>

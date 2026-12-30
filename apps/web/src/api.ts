@@ -1,4 +1,4 @@
-import type { AdaptiveMetadata, ClassificationResult } from './state.ts';
+import type { AdaptiveMetadata, ClassificationMode, ClassificationResult } from './state.ts';
 import { MAX_PIXELS, MAX_UPLOAD_BYTES } from './state.ts';
 
 const messages: Record<string, string> = {
@@ -132,6 +132,7 @@ export async function requestClassification(
   image: Blob,
   signal: AbortSignal,
   fetcher: Fetcher = fetch,
+  mode: ClassificationMode = 'binary',
 ): Promise<ClassificationResult> {
   if (!image.size) throw new ApiError('empty_upload');
   if (image.size > MAX_UPLOAD_BYTES) throw new ApiError('upload_limit');
@@ -146,7 +147,7 @@ export async function requestClassification(
     let response: Response | undefined;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       controller.signal.throwIfAborted();
-      response = await fetcher('/api/classify', {
+      response = await fetcher(mode === 'bhd' ? '/api/classify/bhd' : '/api/classify', {
         method: 'POST', body: image, headers: { 'Content-Type': image.type },
         signal: controller.signal, cache: 'no-store', credentials: 'same-origin',
       });
@@ -161,6 +162,16 @@ export async function requestClassification(
     if (!response.headers.get('Content-Type')?.startsWith('application/json'))
       throw new ApiError('invalid_response');
     const body = await response.json().catch(() => null);
+    if (mode === 'bhd') {
+      const scores = [body?.score_bleached, body?.score_dead, body?.score_healthy];
+      const labels = ['bleached', 'dead', 'healthy'];
+      if (body?.model_id !== 'efficientnet_b3_bhd_raw_seed42_epoch6' ||
+        !scores.every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1) ||
+        Math.abs(scores.reduce((sum, v) => sum + v, 0) - 1) > 1e-6 ||
+        !labels.includes(body?.label) || scores[labels.indexOf(body.label)] !== Math.max(...scores))
+        throw new ApiError('invalid_response');
+      return { model_id: body.model_id, label: body.label, score_bleached: scores[0], score_dead: scores[1], score_healthy: scores[2] };
+    }
     const a = body?.score_bleached;
     const b = body?.score_healthy;
     if (

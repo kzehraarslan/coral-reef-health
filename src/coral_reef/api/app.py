@@ -198,6 +198,7 @@ def create_app(
         return await image_response(request, None, adaptive=True)
 
     @application.post("/api/classify")
+    @application.post("/api/classify/bhd")
     async def classify(request: Request):
         if request.query_params:
             raise ImageRequestError(
@@ -216,7 +217,10 @@ def create_app(
             raise ImageRequestError(
                 "media_type", "Yalnız PNG ve JPEG dosyaları destekleniyor.", 415
             )
-        result = await service.run_classification(request, media_type)
+        if request.url.path == "/api/classify/bhd":
+            result = await service.run_classification(request, media_type, bhd=True)
+        else:
+            result = await service.run_classification(request, media_type)
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
     build = frontend or Path(__file__).resolve().parents[3] / "apps/web/dist"

@@ -101,3 +101,13 @@ The scores are not calibrated probabilities. The application sends the
 normalized original RGB image, never the enhancement output. The API does
 not independently know the provenance of arbitrary submitted pixels.
 See [CLASSIFIER_V1.md](CLASSIFIER_V1.md) for scope and local setup.
+
+## Local BHD three-class mode
+
+`POST /api/classify/bhd` is an additional local-only endpoint using the same
+request and safety contract. It loads only the frozen byte-verified checkpoint
+from `AQUAENHANCE_BHD_MODEL_PATH`. JSON has `model_id`
+(`efficientnet_b3_bhd_raw_seed42_epoch6`), `label` (`bleached`, `dead`,
+`healthy`) and `score_bleached`, `score_dead`, `score_healthy`. No fallback
+to the binary model occurs. Both classifier endpoints are disabled on Render.
+See [recovery results](BHD_THREE_CLASS_RECOVERY.md) for evaluation limits.

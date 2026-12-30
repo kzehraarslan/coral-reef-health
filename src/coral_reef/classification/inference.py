@@ -41,7 +41,7 @@ _TRANSFORM = transforms.Compose(
 class _Net(nn.Module):
     """Same names, shapes and forward path as notebook 24's Net."""
 
-    def __init__(self):
+    def __init__(self, num_classes: int = 2):
         super().__init__()
         self.backbone = timm.create_model(
             "efficientnet_b3", pretrained=False, num_classes=0, global_pool="avg"
@@ -51,7 +51,7 @@ class _Net(nn.Module):
             nn.Linear(self.backbone.num_features, 256),
             nn.ReLU(inplace=True),
             nn.Dropout(0.3),
-            nn.Linear(256, 2),
+            nn.Linear(256, num_classes),
         )
 
     def forward(self, x):

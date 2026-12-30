@@ -16,13 +16,13 @@ def sha(data: bytes) -> str:
 
 
 def verify_contents(read: Callable[[str], bytes], names: set[str]) -> None:
-    """Bind the 45/77 inventory and digests to the bytes actually distributed."""
+    """Bind the 45/78 inventory and digests to the bytes actually distributed."""
     base = "research/"
     records = list(
         csv.DictReader(io.StringIO(read(base + "evidence/audit.csv").decode("utf-8")))
     )
-    if len(records) != 77:
-        raise ValueError("Expected 77 evidence rows")
+    if len(records) != 78:
+        raise ValueError("Expected 78 evidence rows")
     seen = set()
     for record in records:
         relative = PurePosixPath(record["report"]) / record["file"]
@@ -79,7 +79,7 @@ def verify(root: Path) -> None:
         raise ValueError("Research publication files cannot be symlinks")
     names = {p.relative_to(root).as_posix() for p in entries if p.is_file()}
     verify_contents(lambda n: (root / n).read_bytes(), names)
-    print("PASS: 77 evidence files and 45 stripped notebooks; no training/inference.")
+    print("PASS: 78 evidence files and 45 stripped notebooks; no training/inference.")
 
 
 if __name__ == "__main__":

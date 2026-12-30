@@ -2,15 +2,16 @@
   "status": "EVIDENCE_EXPORT_COMPLETE",
   "counts": {
     "HASH_VERIFIED": 59,
-    "SUMMARY_RECORDED": 18
+    "SUMMARY_RECORDED": 19
   },
-  "report_count": 18,
+  "report_count": 19,
   "new_training": 0,
   "new_inference": 0,
   "limitations": [
     "Only selected report files checked; not a full experiment or checkpoint replay.",
     "Summary digests recorded at export; no external authenticity guarantee.",
     "Tayrona architecture evaluation is exploratory, not an independent final test.",
-    "No raw image or model checkpoint included."
+    "No raw image or model checkpoint included.",
+    "WP7.4 aggregate summary added to inventory after original export; no new inference during inventory update."
   ]
 }

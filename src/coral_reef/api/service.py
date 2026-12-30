@@ -30,6 +30,12 @@ class ProcessingService:
             else os.environ.get("AQUAENHANCE_CLASSIFIER_MODEL_PATH")
         )
 
+        self.bhd_model_path = (
+            None
+            if os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+            else os.environ.get("AQUAENHANCE_BHD_MODEL_PATH")
+        )
+
     async def run(
         self,
         request: Request,
@@ -57,15 +63,22 @@ class ProcessingService:
             result["predicted_delta"],
         )
 
-    async def run_classification(self, request: Request, media_type: str) -> dict:
-        if not self.classifier_model_path:
+    async def run_classification(
+        self, request: Request, media_type: str, *, bhd: bool = False
+    ) -> dict:
+        model_path = self.bhd_model_path if bhd else self.classifier_model_path
+        if not model_path:
             raise ImageRequestError(
                 "classifier_unavailable",
                 "Sınıflandırma modeli şu anda kullanılamıyor.",
                 503,
             )
         _, result = await self._run(
-            request, media_type, None, classifier_model_path=self.classifier_model_path
+            request,
+            media_type,
+            None,
+            classifier_model_path=model_path,
+            bhd_classifier=bhd,
         )
         return result["classification"]
 
@@ -77,6 +90,7 @@ class ProcessingService:
         *,
         adaptive_model_path: str | None = None,
         classifier_model_path: str | None = None,
+        bhd_classifier: bool = False,
     ) -> tuple[bytes, dict]:
         # No await separates admission from increment on the ASGI event loop.
         if self.active >= self.limits.max_active_requests:
@@ -101,6 +115,7 @@ class ProcessingService:
                     strength,
                     adaptive_model_path=adaptive_model_path,
                     classifier_model_path=classifier_model_path,
+                    bhd_classifier=bhd_classifier,
                 )
                 if classifier_model_path is not None:
                     return b"", result
@@ -150,12 +165,19 @@ class ProcessingService:
         *,
         adaptive_model_path: str | None = None,
         classifier_model_path: str | None = None,
+        bhd_classifier: bool = False,
     ) -> dict:
         context = multiprocessing.get_context("spawn")
         receive, send = context.Pipe(duplex=False)
         process = context.Process(
             target=(
-                partial(self.worker, classifier_model_path=classifier_model_path)
+                partial(
+                    self.worker,
+                    classifier_model_path=classifier_model_path,
+                    bhd_classifier=True,
+                )
+                if classifier_model_path is not None and bhd_classifier
+                else partial(self.worker, classifier_model_path=classifier_model_path)
                 if classifier_model_path is not None
                 else partial(self.worker, adaptive_model_path=adaptive_model_path)
                 if adaptive_model_path is not None

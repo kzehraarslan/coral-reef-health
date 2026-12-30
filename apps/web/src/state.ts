@@ -3,10 +3,18 @@ const publicDemo = import.meta.env?.VITE_PUBLIC_DEMO === '1';
 export const MAX_UPLOAD_BYTES = (publicDemo ? 8 : 40) * 1024 * 1024;
 export const MAX_PIXELS = publicDemo ? 2_000_000 : 12_000_000;
 
+export type ClassificationMode = 'bhd' | 'binary';
+
 export type ClassificationResult = {
   model_id: 'efficientnet_b3_mixed_seed42_epoch8';
   label: 'bleached' | 'healthy';
   score_bleached: number;
+  score_healthy: number;
+} | {
+  model_id: 'efficientnet_b3_bhd_raw_seed42_epoch6';
+  label: 'bleached' | 'dead' | 'healthy';
+  score_bleached: number;
+  score_dead: number;
   score_healthy: number;
 };
 export type ClassificationState =
@@ -36,6 +44,7 @@ export type WorkspaceState = {
   enhancementMode: EnhancementMode;
   error: string | null;
   classification: ClassificationState;
+  classificationMode: ClassificationMode;
 };
 export const initialState: WorkspaceState = {
   phase: 'empty',
@@ -46,6 +55,7 @@ export const initialState: WorkspaceState = {
   enhancementMode: 'manual',
   error: null,
   classification: { phase: 'idle' },
+  classificationMode: 'bhd',
 };
 export type Action =
   | { type: 'upload'; id: number }
@@ -56,6 +66,7 @@ export type Action =
   | { type: 'mode'; id: number; value: EnhancementMode }
   | { type: 'parameter'; id: number; value: number }
   | { type: 'reset'; id: number }
+  | { type: 'classificationMode'; id: number; value: ClassificationMode }
   | { type: 'classify'; id: number }
   | { type: 'classified'; id: number; result: ClassificationResult }
   | { type: 'classificationFailed'; id: number; message: string }
@@ -69,6 +80,7 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
         ...initialState,
         strength: state.strength,
         enhancementMode: state.enhancementMode,
+        classificationMode: state.classificationMode,
         phase: 'uploading',
         requestId: action.id,
       };
@@ -84,6 +96,9 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
     case 'failed':
       if (action.id !== state.requestId) return state;
       return { ...state, result: null, phase: 'error', error: action.message };
+    case 'classificationMode':
+      if (state.phase === 'processing' || state.phase === 'uploading' || state.classification.phase === 'running' || action.value === state.classificationMode) return state;
+      return { ...state, requestId: action.id, classificationMode: action.value, classification: { phase: 'idle' } };
     case 'classify':
       if (!state.source || state.phase === 'processing' || state.classification.phase === 'running') return state;
       return { ...state, requestId: action.id, classification: { phase: 'running' } };

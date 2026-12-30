@@ -47,3 +47,31 @@ test('changing settings cancels outstanding analysis without allowing stale resp
   assert.equal(s.classification.phase, 'idle');
   assert.equal(workspaceReducer(s, { type: 'classified', id: 2, result }), s);
 });
+
+test('BHD mode uses a separate endpoint, preserves the dead score and rejects wrong model', async () => {
+  const bhd = { model_id: 'efficientnet_b3_bhd_raw_seed42_epoch6', label: 'dead', score_bleached: 0.1, score_dead: 0.8, score_healthy: 0.1 };
+  const actual = await requestClassification(blob, new AbortController().signal, async (url, options) => {
+    assert.equal(url, '/api/classify/bhd');
+    assert.equal(options?.body, blob);
+    return Response.json(bhd);
+  }, 'bhd');
+  assert.deepEqual(actual, bhd);
+  for (const body of [result, {...bhd, label: 'healthy'}, {...bhd, score_dead: null}, {...bhd, score_dead: 0.5}, {...bhd, score_dead: 2}]) {
+    await assert.rejects(requestClassification(blob, new AbortController().signal, async () => Response.json(body), 'bhd'), {code: 'invalid_response'});
+  }
+});
+
+test('classification mode switch clears old results without clearing enhanced image', () => {
+  let s = workspaceReducer(initialState, { type: 'upload', id: 1 });
+  s = workspaceReducer(s, { type: 'loaded', id: 1, source });
+  s = workspaceReducer(s, { type: 'process', id: 2 });
+  s = workspaceReducer(s, { type: 'processed', id: 2, result: source });
+  s = workspaceReducer(s, { type: 'classify', id: 3 });
+  assert.equal(workspaceReducer(s, { type: 'classificationMode', id: 4, value: 'binary' }), s);
+  s = workspaceReducer(s, { type: 'classified', id: 3, result });
+  s = workspaceReducer(s, { type: 'classificationMode', id: 4, value: 'binary' });
+  assert.equal(s.classification.phase, 'idle');
+  assert.equal(s.classificationMode, 'binary');
+  assert.equal(s.result, source);
+  assert.equal(workspaceReducer(s, { type: 'classified', id: 3, result }), s);
+});

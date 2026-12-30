@@ -16,6 +16,7 @@ def process_image(
     *,
     adaptive_model_path: str | None = None,
     classifier_model_path: str | None = None,
+    bhd_classifier: bool = False,
 ) -> None:
     try:
         # Heavy imports and decoding remain inside the killable worker.
@@ -40,7 +41,12 @@ def process_image(
                 from coral_reef.classification.inference import load_classifier
 
                 torch.set_num_threads(1)
-                classifier = load_classifier(classifier_model_path)
+                if bhd_classifier:
+                    from coral_reef.classification.bhd import load_bhd_classifier
+
+                    classifier = load_bhd_classifier(classifier_model_path)
+                else:
+                    classifier = load_classifier(classifier_model_path)
             except (ImportError, OSError, ValueError, RuntimeError) as exc:
                 raise ImageRequestError(
                     "classifier_unavailable",
