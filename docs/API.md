@@ -10,6 +10,8 @@ documented global admission limit. Do not expose this service to a LAN or tunnel
 - `POST /api/prepare`: validates and normalizes an original image, returning PNG.
 - `POST /api/enhance?wb_strength=0.5`: validates and runs the unchanged pipeline,
   returning a full-resolution PNG. WB must be a finite number in `[0,1]`.
+- `POST /api/enhance/adaptive`: optional V2 frozen RF selection between A05 and M2C.
+  No query parameters; see [adaptive V2](ADAPTIVE_V2.md) for the private model setup.
 
 POST bodies contain the **raw image bytes**, not JSON, a path or multipart data.
 Set `Content-Type: image/png` or `image/jpeg`. Decoded content must match that
@@ -28,7 +30,10 @@ The command creates `result.png`; choose a new destination deliberately.
 
 `200`, `Content-Type: image/png`, `Content-Disposition: attachment;
 filename="aquaenhance.png"`. Headers `X-Image-Width`, `X-Image-Height` contain actual
-oriented pixel dimensions. Enhancement also returns `X-WB-Strength`.
+oriented pixel dimensions. V1 enhancement also returns `X-WB-Strength`.
+V2 instead returns `X-Enhancement-Method` (A05 or M2C) and
+`X-Predicted-SSIM-Delta` (predicted SSIM(M2C) minus SSIM(A05), not a measured
+image quality score or probability).
 `X-Request-ID` is server generated; `Cache-Control: no-store` applies to image
 responses. Metadata is not copied to output PNGs. Export dimensions equal the
 normalized original; no display resampling enters processing.
@@ -72,6 +77,7 @@ Turkish messages. Typical statuses:
 - `422`: corrupt/mismatched image, unsupported bit depth/animation, invalid WB.
 - `429`: admission slot busy.
 - `500`: unexpected processing failure, without implementation details.
+- `503`: adaptive model missing, unreadable or fails integrity validation; no V1 fallback.
 - `504`: processing deadline.
 
 Intentional browser cancellation invalidates the request and is not presented
