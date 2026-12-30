@@ -1,4 +1,4 @@
-# Adaptive V2 — WP6.2–WP6.4
+# Adaptive V2 — WP6.2–WP6.5
 
 The isolated preprocessing core reproduces the frozen A05 and M2C
 candidates and 18 raw-image features from notebook 09_UIEB_Final_Test.
@@ -50,7 +50,7 @@ be applied to this predictor without a distinct validation protocol.
 
 These checks do not establish new independent test performance or raw
 UIEB image-level reproducibility. The full repository regression suite remains pending. The following
-section covers the local HTTP integration. No frontend, production
+sections cover the local HTTP and web integration. No production
 deployment or public fitted artifact is introduced.
 
 ## WP6.4 — optional local HTTP integration
@@ -93,3 +93,37 @@ V1 regression tests. Executed in the available local environment with
 FastAPI 0.141.1, HTTPX 0.28.1, Pillow 13.0.0 and Uvicorn 0.52.1; the
 repository's declared API dependency ranges and a full checkout remain
 to be verified in the deployment environment.
+
+
+## WP6.5 — local web workspace
+
+The existing image workspace now has two explicitly selectable modes:
+manual V1 (default, original WB slider retained) and adaptive V2 (fixed
+validated settings). V2 displays the actual selected method and estimated
+SSIM difference returned by the API; it does not display measured SSIM
+or confidence. Missing/malformed metadata or an unavailable model rejects
+the result, without silently substituting V1.
+
+Changing mode cancels outstanding work, discards the previous result and
+disables download until a new result arrives. Source pixels remain
+unchanged, and the previous manual strength is retained when returning to V1.
+Both modes support the existing side-by-side comparison, slider and PNG export.
+
+Verification on the development branch:
+- Node 24.24.0; exact lockfile installation, TypeScript check, Biome lint
+  and Vite production build passed.
+- 20 web unit tests passed, including adaptive transport, malformed
+  metadata, explicit unavailability and mode-switch invalidation.
+- Real local HTTP integration with the private verified artifact confirmed
+  unchanged original dimensions. Headless Chromium runs at 1440, 1024
+  and 390 px exercised both A05 and M2C using synthetic inputs, mode
+  switching, comparison and PNG downloads; downloaded pixels matched
+  actual API output. The unconfigured-model browser check returned an
+  explicit 503 and allowed manual recovery only after user mode selection.
+- Visual inspection at the three tested widths found no horizontal overflow.
+
+These checks are functional verification, not independent image-quality
+evaluation. Live deployment, comparison of the deployment branch with
+this branch, full repository testing and private artifact distribution
+decisions remain pending. The existing public sample images and live site
+were not modified in WP6.5.
