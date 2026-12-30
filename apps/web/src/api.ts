@@ -1,6 +1,8 @@
+import type { AdaptiveMetadata } from './state.ts';
 import { MAX_PIXELS, MAX_UPLOAD_BYTES } from './state.ts';
 
 const messages: Record<string, string> = {
+  adaptive_unavailable: 'Adaptif model şu anda kullanılamıyor. Manuel modu seçebilir veya daha sonra yeniden deneyebilirsiniz.',
   busy: 'Başka bir işlem sürüyor. Biraz sonra yeniden deneyin.',
   upload_limit: 'Dosya en fazla 40 MiB olabilir.',
   empty_upload: 'Dosya boş. Başka bir PNG veya JPEG seçin.',
@@ -24,7 +26,7 @@ export class ApiError extends Error {
     this.code = code;
   }
 }
-export type ImageResponse = { blob: Blob; width: number; height: number };
+export type ImageResponse = { blob: Blob; width: number; height: number; adaptive?: AdaptiveMetadata };
 export type Fetcher = typeof fetch;
 
 function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
@@ -46,7 +48,7 @@ function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
 }
 
 export async function requestImage(
-  endpoint: 'prepare' | 'enhance',
+  endpoint: 'prepare' | 'enhance' | 'enhance/adaptive',
   image: Blob,
   strength: number,
   signal: AbortSignal,
@@ -55,7 +57,7 @@ export async function requestImage(
   if (image.size === 0) throw new ApiError('empty_upload');
   if (image.size > MAX_UPLOAD_BYTES) throw new ApiError('upload_limit');
   if (!['image/png', 'image/jpeg'].includes(image.type)) throw new ApiError('media_type');
-  if (!Number.isFinite(strength) || strength < 0 || strength > 1) throw new ApiError('wb_strength');
+  if (endpoint !== 'enhance/adaptive' && (!Number.isFinite(strength) || strength < 0 || strength > 1)) throw new ApiError('wb_strength');
   const query = endpoint === 'enhance' ? `?wb_strength=${strength}` : '';
   const controller = new AbortController();
   const forwardAbort = () => controller.abort(signal.reason);
@@ -99,9 +101,22 @@ export async function requestImage(
       !response.headers.get('Content-Type')?.startsWith('image/png')
     )
       throw new ApiError('invalid_response');
+    let adaptive: AdaptiveMetadata | undefined;
+    if (endpoint === 'enhance/adaptive') {
+      const method = response.headers.get('X-Enhancement-Method');
+      const rawDelta = response.headers.get('X-Predicted-SSIM-Delta');
+      const predictedDelta = Number(rawDelta);
+      if (
+        (method !== 'A05' && method !== 'M2C') ||
+        !rawDelta?.trim() ||
+        !Number.isFinite(predictedDelta) ||
+        method !== (predictedDelta > 0 ? 'M2C' : 'A05')
+      ) throw new ApiError('invalid_response');
+      adaptive = { method, predictedDelta };
+    }
     const blob = await response.blob();
     if (!blob.size || blob.size > MAX_UPLOAD_BYTES) throw new ApiError('invalid_response');
-    return { blob, width, height };
+    return adaptive ? { blob, width, height, adaptive } : { blob, width, height };
   } catch (error) {
     if (timedOut) throw new ApiError('timeout');
     if (signal.aborted || error instanceof ApiError) throw error;
