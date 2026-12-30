@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef } from 'react';
 import { ApiError, requestImage } from './api.ts';
-import type { Action, ImageAsset } from './state.ts';
+import type { Action, EnhancementMode, ImageAsset } from './state.ts';
 import { initialState, workspaceReducer } from './state.ts';
 
 export function useWorkspace() {
@@ -96,7 +96,7 @@ export function useWorkspace() {
     send({ type: 'process', id });
     try {
       const response = await requestImage(
-        'enhance',
+        current.enhancementMode === 'adaptive' ? 'enhance/adaptive' : 'enhance',
         current.source.blob,
         current.strength,
         controller.signal,
@@ -122,7 +122,12 @@ export function useWorkspace() {
       if (id === sequence.current) pending.current = null;
     }
   }
+  function setEnhancementMode(value: EnhancementMode) {
+    if (value === latest.current.enhancementMode) return;
+    send({ type: 'mode', id: invalidate(), value });
+  }
   function setStrength(value: number) {
+    if (latest.current.enhancementMode !== 'manual') return;
     if (!Number.isFinite(value) || value < 0 || value > 1 || value === latest.current.strength)
       return;
     send({ type: 'parameter', id: invalidate(), value });
@@ -133,5 +138,5 @@ export function useWorkspace() {
   function clear() {
     send({ type: 'clear', id: invalidate() });
   }
-  return { state, upload, uploadSample, process, setStrength, reset, clear };
+  return { state, upload, uploadSample, process, setStrength, setEnhancementMode, reset, clear };
 }
