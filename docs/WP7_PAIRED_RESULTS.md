@@ -92,5 +92,8 @@ significance claim or field-readiness claim is made. The application remains
 a research prototype, not a biological diagnosis tool.
 
 WP7.4 fixed paired evaluation is complete. WP8 local automated/browser tests
-are complete; macOS/Safari user smoke testing and publication still remain.
-No deployment branch or live application was modified.
+and user-assisted macOS Safari functional smoke checks are documented in
+[local validation](WP7_WP8_VALIDATION.md). One earlier intermittent classifier
+availability issue remains unexplained; no production reliability claim is
+made. Publication remains deferred. No deployment branch or live application
+was modified.

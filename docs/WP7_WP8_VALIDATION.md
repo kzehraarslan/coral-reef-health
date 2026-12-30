@@ -102,11 +102,37 @@ for publication. No fresh training is required.
   sample upload → V2 → original-image classifier → existing PNG link →
   changing mode keeps original-based classification → replacing source
   clears classification. No horizontal overflow or browser runtime errors.
-- macOS Safari and the actual local user setup still need a final smoke
-  test; live deployment was deliberately deferred.
+- macOS Safari user-assisted local smoke testing exercised both enhancement
+  selection paths and the classifier; observations and residual issue below.
+  Live deployment was deliberately deferred.
 - Full paired scientific validation is complete on the frozen validation cohort.
   The experiment does not support a classification accuracy gain from enhancement
   with the frozen model. System integration is not a claim of field-ready classification.
+
+### macOS Safari — user-assisted smoke test
+
+The local Mac build and server startup were reported successful by the user,
+and screenshots supplied on 2026-12-30 show the loopback application.
+The exercised functions were:
+
+- Original-image upload, V2 enhancement, side-by-side result and PNG download.
+- A05 and M2C selection on different inputs; the latter displayed a positive
+  predicted relative SSIM difference (+0.0051741), consistent with the
+  intended selector direction.
+- Both binary classifier outputs on original images, including examples
+  with less extreme scores (healthy 67.37%, bleached 32.63%).
+- Image replacement and split-view comparison with the comparison control.
+- The latest eight screenshots show successful class outputs without an
+  error banner. These are manual functional observations, not a labeled
+  accuracy or independent generalization evaluation.
+
+One earlier classifier-unavailable banner was reported, followed by a
+successful retry on the same image. The cause was not established from
+server logs; the latest screenshots do not reproduce it. Record the
+exercised functions as passing the manual smoke check, with an open
+intermittent availability issue to investigate if reproduced and before
+public classifier deployment. No fix or production reliability guarantee
+is claimed. Displayed class scores are uncalibrated and may round to 100%.
 
 ## Launch on Mac
 
