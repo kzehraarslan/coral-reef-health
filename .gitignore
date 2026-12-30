@@ -61,3 +61,6 @@ coverage/
 /submission-output/
 kaggle.json
 credentials.json
+
+# Private verified RF inference artifact (operator-provided, not redistributable by default)
+adaptive_rf_model.json

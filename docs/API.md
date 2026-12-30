@@ -2,7 +2,9 @@
 
 Base address: `http://127.0.0.1:8000`. No authentication is provided for public
 use. Bind only to loopback. One ASGI process (`--workers 1`) is required for the
-documented global admission limit. Do not expose this service to a LAN or tunnel.
+documented global admission limit. Do not expose the local configuration to a LAN or tunnel. The separately
+configured Render demo has stricter limits and a dedicated host/origin allowlist;
+see [RENDER.md](RENDER.md) for release prerequisites.
 
 ## Endpoints
 

@@ -3,8 +3,14 @@ import type { ChangeEvent, CSSProperties, DragEvent, FormEvent, ReactNode } from
 import { Icon } from './Icon.tsx';
 import { Modal } from './Modal.tsx';
 import type { ImageAsset } from './state.ts';
-import { statusMessage } from './state.ts';
+import { MAX_PIXELS, MAX_UPLOAD_BYTES, statusMessage } from './state.ts';
 import { useWorkspace } from './useWorkspace.ts';
+
+const examples = [
+  { file: 'reef-430.png', label: 'Örnek 1', description: 'Dallı mercanlar ve balıklar' },
+  { file: 'reef-540.png', label: 'Örnek 2', description: 'Kırmızı mercanlar ve resif' },
+  { file: 'reef-410.png', label: 'Örnek 3', description: 'Mavi sularda mercan resifi' },
+] as const;
 
 const dimensions = (image: ImageAsset) => `${image.width} × ${image.height} piksel`;
 
@@ -116,12 +122,13 @@ export default function App() {
     }
     takeFile(event.dataTransfer.files[0]);
   }
-  function sample() {
+  function sample(file: (typeof examples)[number]['file']) {
     setSampleError('');
     setViewer(null);
     setView('workspace');
     setMode('side');
-    void uploadSample();
+    setComparison(50);
+    void uploadSample(file);
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -196,21 +203,28 @@ export default function App() {
                   Fotoğraflarınızın renk ve kontrastını düzenleyin. Her değişikliği orijinaliyle yan
                   yana görün.
                 </p>
-                <button
-                  className="sample-entry"
-                  type="button"
-                  onClick={() => void sample()}
-                  disabled={loading}
-                >
-                  <span className="sample-pair" aria-hidden="true">
-                    <img src="/assets/original.png" alt="" width="32" height="24" />
-                  </span>
-                  <span className="sample-copy">
-                    <strong>Örnekle keşfedin</strong>
-                    <span>Sentetik örnekle deneyin.</span>
-                  </span>
-                  <Icon name="arrow" />
-                </button>
+                <section className="sample-gallery" aria-labelledby="sample-gallery-title">
+                  <p className="sample-gallery-title" id="sample-gallery-title">Örnek görüntülerle deneyin</p>
+                  <div className="sample-options">
+                    {examples.map((example) => (
+                      <button
+                        key={example.file}
+                        className="sample-option"
+                        type="button"
+                        onClick={() => sample(example.file)}
+                        disabled={loading}
+                        aria-label={`${example.label}: ${example.description}`}
+                      >
+                        <img src={`/assets/${example.file}`} alt="" width="227" height="227" />
+                        <span>{example.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p style={{ fontSize: '11px', lineHeight: 1.5, color: '#cbe8ee', margin: '10px 0 0' }}>
+                    Kaynak: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>BHD Corals — Sonain Jamil</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>CC BY 4.0</a>
+                    {' · PNG biçimine dönüştürülmüştür.'}
+                  </p>
+                </section>
               </div>
               <div className="upload-pod glass" aria-busy={loading}>
                 <div className="pod-heading">
@@ -257,7 +271,7 @@ export default function App() {
                 <div className="upload-formats">
                   <span>8 bit PNG veya JPEG</span>
                   <span>·</span>
-                  <span>12 MP · 40 MiB</span>
+                  <span>{MAX_PIXELS / 1_000_000} MP · {MAX_UPLOAD_BYTES / (1024 * 1024)} MiB</span>
                 </div>
                 {(state.error || sampleError) && (
                   <p className="upload-error" role="alert">
@@ -574,8 +588,8 @@ export default function App() {
             kullanabilirsiniz.
           </p>
           <p>
-            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek görüntü sentetik RGB test girdisidir; bilimsel gözlem değildir.
-            Yüklenen fotoğraflar bu uygulamanın yerel işleme servisine gönderilir.
+            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek mercan fotoğrafları yöntemin görsel olarak denenmesi içindir. Kaynak: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil</a> (Bleached), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir.
+            Seçilen veya yüklenen görüntüler işleme servisine gönderilir.
           </p>
         </Modal>
       )}

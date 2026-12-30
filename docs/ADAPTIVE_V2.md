@@ -1,4 +1,4 @@
-# Adaptive V2 — WP6.2–WP6.5
+# Adaptive V2 — WP6.2–WP6.6 release candidate
 
 The isolated preprocessing core reproduces the frozen A05 and M2C
 candidates and 18 raw-image features from notebook 09_UIEB_Final_Test.
@@ -127,3 +127,35 @@ evaluation. Live deployment, comparison of the deployment branch with
 this branch, full repository testing and private artifact distribution
 decisions remain pending. The existing public sample images and live site
 were not modified in WP6.5.
+
+
+## WP6.6 — release candidate reconciliation (2026-12-30)
+
+All 216 blobs in the development tree were retrieved and checked against their
+Git object hashes. The candidate combines the adaptive feature work with the
+existing Render branch; the three live sample images and their attribution
+are carried over byte-for-byte, and public 2 MP / 8 MiB limits, exact host/origin
+checks and one-worker lifecycle are retained. The academic introduction site
+is unchanged.
+
+- 319 Python tests passed, including legacy Gradio, preprocessing, evidence,
+  source-delivery, API, Render settings and actual private selector tests.
+  Linux/Python 3.12.16 with FastAPI 0.165.2, HTTPX 0.29.0, Uvicorn 0.55.0,
+  Pillow 13.0.0, Gradio 6.33.0, NumPy 2.6.0 and OpenCV 4.14.0.94;
+  socksio was installed only for the executor's proxy-aware Gradio tests.
+- 20 web unit tests, 7 legacy drag tests, TypeScript, Biome, Ruff, dependency
+  consistency check and the public-mode production build passed.
+- Real local browser verification at 1440 and 390 px: all three existing
+  coral samples processed with V1 and V2 at original 227 x 227 resolution,
+  with downloaded pixels matching the API output. Mobile tested sample 1.
+  No horizontal overflow or browser page errors in these runs.
+- Synthetic 2 MP requests exercised both methods within the configured
+  public limits: 1.36 s (A05), 0.81 s (M2C) on the local executor;
+  peak child-process RSS 235,664 KiB. These are single-run local measurements,
+  not Render latency or total service memory estimates.
+- The exact verified model JSON is explicitly ignored by Git. The private
+  model is not present in the candidate tree. No upload, deployment or
+  production branch mutation has been made.
+
+Pending: maintainer approval of operator-only model hosting, secret-file
+configuration on Render, and live post-deploy checks. See [RENDER.md](RENDER.md).
