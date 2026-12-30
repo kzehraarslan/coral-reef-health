@@ -2,12 +2,16 @@ export const DEFAULT_STRENGTH = 0.5;
 export const MAX_UPLOAD_BYTES = 40 * 1024 * 1024;
 export const MAX_PIXELS = 12_000_000;
 
+export type EnhancementMode = 'manual' | 'adaptive';
+export type AdaptiveMetadata = { method: 'A05' | 'M2C'; predictedDelta: number };
+
 export type ImageAsset = {
   blob: Blob;
   url: string;
   width: number;
   height: number;
   name: string;
+  adaptive?: AdaptiveMetadata;
 };
 export type Phase = 'empty' | 'uploading' | 'ready' | 'processing' | 'done' | 'changed' | 'error';
 export type WorkspaceState = {
@@ -16,6 +20,7 @@ export type WorkspaceState = {
   source: ImageAsset | null;
   result: ImageAsset | null;
   strength: number;
+  enhancementMode: EnhancementMode;
   error: string | null;
 };
 export const initialState: WorkspaceState = {
@@ -24,6 +29,7 @@ export const initialState: WorkspaceState = {
   source: null,
   result: null,
   strength: DEFAULT_STRENGTH,
+  enhancementMode: 'manual',
   error: null,
 };
 export type Action =
@@ -32,6 +38,7 @@ export type Action =
   | { type: 'process'; id: number }
   | { type: 'processed'; id: number; result: ImageAsset }
   | { type: 'failed'; id: number; message: string }
+  | { type: 'mode'; id: number; value: EnhancementMode }
   | { type: 'parameter'; id: number; value: number }
   | { type: 'reset'; id: number }
   | { type: 'clear'; id: number };
@@ -43,6 +50,7 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
       return {
         ...initialState,
         strength: state.strength,
+        enhancementMode: state.enhancementMode,
         phase: 'uploading',
         requestId: action.id,
       };
@@ -58,7 +66,18 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
     case 'failed':
       if (action.id !== state.requestId) return state;
       return { ...state, result: null, phase: 'error', error: action.message };
+    case 'mode':
+      if (action.value === state.enhancementMode) return state;
+      return {
+        ...state,
+        requestId: action.id,
+        enhancementMode: action.value,
+        result: null,
+        phase: state.source ? 'changed' : 'empty',
+        error: null,
+      };
     case 'parameter':
+      if (state.enhancementMode !== 'manual') return state;
       if (!Number.isFinite(action.value) || action.value < 0 || action.value > 1) return state;
       return {
         ...state,
@@ -93,7 +112,9 @@ export function statusMessage(state: WorkspaceState): string {
     case 'processing':
       return 'Görüntü işleniyor…';
     case 'done':
-      return 'İşlem tamamlandı. Tam çözünürlüklü PNG hazır.';
+      return state.result?.adaptive
+        ? `İşlem tamamlandı. Seçilen yöntem: ${state.result.adaptive.method}. Tam çözünürlüklü PNG hazır.`
+        : 'İşlem tamamlandı. Tam çözünürlüklü PNG hazır.';
     case 'changed':
       return 'Ayar değişti. Yeni sonucu görmek için görüntüyü iyileştirin.';
     case 'error':
