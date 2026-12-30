@@ -24,6 +24,12 @@ dev = [
 ]
 test = ["pytest>=8"]
 demo = ["gradio==6.33.0"]
+classifier = [
+    "torch==2.14.1",
+    "torchvision==0.29.1",
+    "timm==1.0.31",
+    "pillow>=13,<14",
+]
 api = [
     "fastapi>=0.165,<0.166",
     "uvicorn>=0.55,<0.56",
