@@ -3,9 +3,11 @@
 import asyncio
 import logging
 import multiprocessing
+import os
 import tempfile
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from starlette.requests import ClientDisconnect, Request
@@ -21,6 +23,7 @@ class ProcessingService:
         self.limits = limits
         self.worker = worker
         self.active = 0
+        self.adaptive_model_path = os.environ.get("AQUAENHANCE_ADAPTIVE_MODEL_PATH")
 
     async def run(
         self,
@@ -28,6 +31,35 @@ class ProcessingService:
         media_type: str,
         strength: float | None,
     ) -> tuple[bytes, int, int]:
+        payload, result = await self._run(request, media_type, strength)
+        return payload, result["width"], result["height"]
+
+    async def run_adaptive(
+        self, request: Request, media_type: str
+    ) -> tuple[bytes, int, int, str, float]:
+        if not self.adaptive_model_path:
+            raise ImageRequestError(
+                "adaptive_unavailable", "Adaptif model şu anda kullanılamıyor.", 503
+            )
+        payload, result = await self._run(
+            request, media_type, None, adaptive_model_path=self.adaptive_model_path
+        )
+        return (
+            payload,
+            result["width"],
+            result["height"],
+            result["method"],
+            result["predicted_delta"],
+        )
+
+    async def _run(
+        self,
+        request: Request,
+        media_type: str,
+        strength: float | None,
+        *,
+        adaptive_model_path: str | None = None,
+    ) -> tuple[bytes, dict]:
         # No await separates admission from increment on the ASGI event loop.
         if self.active >= self.limits.max_active_requests:
             raise ImageRequestError(
@@ -44,7 +76,12 @@ class ProcessingService:
                 output = Path(directory) / "output.png"
                 await self._receive(request, source)
                 result = await self._process(
-                    request, source, output, media_type, strength
+                    request,
+                    source,
+                    output,
+                    media_type,
+                    strength,
+                    adaptive_model_path=adaptive_model_path,
                 )
                 # A valid RGB8 PNG is bounded by pixel count plus encoding overhead.
                 if output.stat().st_size > self.limits.max_pixels * 4 + 1024 * 1024:
@@ -53,7 +90,7 @@ class ProcessingService:
                         "Görüntü işlenemedi. Lütfen yeniden deneyin.",
                         500,
                     )
-                return output.read_bytes(), result["width"], result["height"]
+                return output.read_bytes(), result
         finally:
             self.active -= 1
 
@@ -87,11 +124,17 @@ class ProcessingService:
         output: Path,
         media_type: str,
         strength: float | None,
+        *,
+        adaptive_model_path: str | None = None,
     ) -> dict:
         context = multiprocessing.get_context("spawn")
         receive, send = context.Pipe(duplex=False)
         process = context.Process(
-            target=self.worker,
+            target=(
+                partial(self.worker, adaptive_model_path=adaptive_model_path)
+                if adaptive_model_path is not None
+                else self.worker
+            ),
             args=(
                 str(source),
                 str(output),
