@@ -72,3 +72,22 @@ repository. No scientific results were changed.
   need the operator's existing local artifacts. Mac/Safari smoke test of this
   revision remains pending. This does not resolve the earlier intermittent
   classifier-availability issue.
+
+### Local Safari follow-up (2026-12-31)
+
+Operator screenshots show valid three-class results for 270.png and 116.png,
+followed by an intermittent timeout for a 227 × 227 image. The screenshots
+confirm inference integration, not independently verified labels. The generic
+"smaller image" message was misleading: each isolated classifier request also
+loads PyTorch and verifies/loads the model. The exact cause of the observed
+timeout has not been established.
+
+Classification now has a separate, bounded 60-second worker deadline and
+105-second browser deadline; image processing retains its original limits.
+A classifier-specific timeout error advises retrying. The server logs only
+the elapsed deadline, not image content or model paths. The worker isolation,
+single-request admission and cancellation cleanup remain unchanged. The score
+bars use explicit class-colored CSS fills with accessible meter semantics,
+rather than Safari's native green meter rendering. No model, preprocessing,
+inference decision, metric, or public deployment is changed. Mac/Safari
+retesting is required to establish whether intermittent timeouts persist.

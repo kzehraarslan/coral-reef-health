@@ -15,6 +15,8 @@ class ServiceLimits:
     # A single spawned worker bounds simultaneous decode and processing memory.
     max_active_requests: int = 1
     temp_parent: Path | None = None
+    # Classification includes PyTorch startup and verified checkpoint loading.
+    classification_seconds: float = 60.0
 
 
 class ImageRequestError(Exception):

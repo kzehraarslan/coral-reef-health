@@ -209,7 +209,13 @@ class ProcessingService:
             process.start()
             started = True
             send.close()
-            deadline = time.monotonic() + self.limits.processing_seconds
+            is_classification = classifier_model_path is not None
+            timeout = (
+                self.limits.classification_seconds
+                if is_classification
+                else self.limits.processing_seconds
+            )
+            deadline = time.monotonic() + timeout
             while True:
                 if disconnected.done():
                     disconnected.result()
@@ -217,6 +223,15 @@ class ProcessingService:
                 if receive.poll():
                     break
                 if time.monotonic() >= deadline:
+                    if is_classification:
+                        logger.warning(
+                            "Classification worker exceeded %.1f seconds", timeout
+                        )
+                        raise ImageRequestError(
+                            "classification_timeout",
+                            "Model yükleme veya analiz zaman aşımına uğradı. Biraz sonra yeniden deneyin.",
+                            504,
+                        )
                     raise ImageRequestError(
                         "processing_timeout",
                         "İşlem zaman aşımına uğradı. Daha küçük bir görüntü deneyin.",

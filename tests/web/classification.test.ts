@@ -75,3 +75,11 @@ test('classification mode switch clears old results without clearing enhanced im
   assert.equal(s.result, source);
   assert.equal(workspaceReducer(s, { type: 'classified', id: 3, result }), s);
 });
+
+test('classification timeout gives a model-specific retry message', async () => {
+  for (const mode of ['binary', 'bhd'] as const) {
+    await assert.rejects(requestClassification(blob, new AbortController().signal, async () =>
+      Response.json({ error: { code: 'classification_timeout' } }, { status: 504 }), mode),
+    { code: 'classification_timeout', message: 'Model yükleme veya analiz zaman aşımına uğradı. Biraz sonra yeniden deneyin.' });
+  }
+});

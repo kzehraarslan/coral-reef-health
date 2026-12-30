@@ -46,7 +46,10 @@ export function ClassificationPanel({ state, mode, disabled, onAnalyze, onModeCh
             {scores.map(({ key, score }) => (
               <div key={key} className={`classification-score class-${key}`}>
                 <div><span>{labels[key]}</span><strong>{percent(score)}</strong></div>
-                <meter min={0} max={1} value={score} aria-label={labels[key]} />
+                {/* biome-ignore lint/a11y/useSemanticElements: native meter ignores custom class colors in Safari; the ARIA meter preserves semantics. */}
+                <div className="classification-track" role="meter" aria-valuemin={0} aria-valuemax={1} aria-valuenow={score} aria-label={labels[key]}>
+                  <span className="classification-fill" style={{ width: `${score * 100}%` }} />
+                </div>
               </div>
             ))}
           </div>

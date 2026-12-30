@@ -16,6 +16,7 @@ const messages: Record<string, string> = {
   wb_strength: 'Beyaz dengesi 0 ile 1 arasında olmalı.',
   timeout: 'İşlem zaman aşımına uğradı. Daha küçük bir görüntü deneyin.',
   processing_timeout: 'İşlem zaman aşımına uğradı. Daha küçük bir görüntü deneyin.',
+  classification_timeout: 'Model yükleme veya analiz zaman aşımına uğradı. Biraz sonra yeniden deneyin.',
   upload_timeout: 'Yükleme zaman aşımına uğradı. Yeniden deneyin.',
   network: 'Uygulamaya ulaşılamadı. Bağlantıyı kontrol edip yeniden deneyin.',
   invalid_response: 'Görüntü sonucu alınamadı. Lütfen yeniden deneyin.',
@@ -142,7 +143,7 @@ export async function requestClassification(
   if (signal.aborted) forwardAbort();
   signal.addEventListener('abort', forwardAbort, { once: true });
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 70_000);
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 105_000);
   try {
     let response: Response | undefined;
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -184,7 +185,7 @@ export async function requestClassification(
     ) throw new ApiError('invalid_response');
     return { model_id: body.model_id, label: body.label, score_bleached: a, score_healthy: b };
   } catch (error) {
-    if (timedOut) throw new ApiError('timeout');
+    if (timedOut) throw new ApiError('classification_timeout');
     if (signal.aborted || error instanceof ApiError) throw error;
     throw new ApiError('network');
   } finally {

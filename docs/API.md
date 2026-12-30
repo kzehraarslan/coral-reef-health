@@ -50,7 +50,9 @@ implemented. Animated PNG and 16-bit PNG are intentionally rejected.
 - Maximum upload: 40 MiB, checked both against declared length and streamed bytes.
 - Upload deadline: 30 seconds.
 - Active uploads/processing: one; extra requests receive `429` and `Retry-After: 1`.
-- Processing deadline: 30 seconds, including a spawned worker's initialization.
+- Image processing deadline: 30 seconds, including a spawned worker's initialization.
+- Local classification deadline: 60 seconds, including framework startup and
+  checkpoint verification/loading. The browser allows 105 seconds including upload and retries.
 - Worker decodes and processes in an isolated process; timeout or disconnect
   terminates it. The API does not rely on cancelling a CPU-bound thread.
 - Each admitted request has a private, randomly named OS temporary directory.
@@ -80,7 +82,8 @@ Turkish messages. Typical statuses:
 - `429`: admission slot busy.
 - `500`: unexpected processing failure, without implementation details.
 - `503`: adaptive model missing, unreadable or fails integrity validation; no V1 fallback.
-- `504`: processing deadline.
+- `504`: image processing deadline (`processing_timeout`) or classifier
+  startup/inference deadline (`classification_timeout`).
 
 Intentional browser cancellation invalidates the request and is not presented
 as a processing failure. A late response must be ignored by the client. The

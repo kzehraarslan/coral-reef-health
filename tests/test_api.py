@@ -233,7 +233,7 @@ def test_animated_and_high_bit_depth_png_are_intentionally_rejected(client):
     )
 
 
-def slow_worker(source, output, media_type, max_pixels, strength, channel):
+def slow_worker(source, output, media_type, max_pixels, strength, channel, **kwargs):
     time.sleep(30)
 
 
@@ -258,9 +258,40 @@ def test_failed_worker_is_terminated_and_private_files_are_removed(
             "/api/prepare", content=image_bytes(), headers={"Content-Type": "image/png"}
         )
         assert response.status_code == expected
+        if expected == 504:
+            assert response.json()["error"]["code"] == "processing_timeout"
         assert "SyntheticFailure" not in response.text
     assert list(limits.temp_parent.iterdir()) == []
     assert service.active == 0
+    assert {p.pid for p in multiprocessing.active_children()} <= before
+
+
+@pytest.mark.parametrize(
+    "endpoint,model_env",
+    [
+        ("/api/classify", "AQUAENHANCE_CLASSIFIER_MODEL_PATH"),
+        ("/api/classify/bhd", "AQUAENHANCE_BHD_MODEL_PATH"),
+    ],
+)
+def test_classification_timeout_has_its_own_deadline(
+    limits, monkeypatch, endpoint, model_env
+):
+    monkeypatch.delenv("RENDER_EXTERNAL_HOSTNAME", raising=False)
+    monkeypatch.setenv(model_env, "private-checkpoint.pt")
+    configured = replace(limits, processing_seconds=10, classification_seconds=0.5)
+    service = ProcessingService(configured, worker=slow_worker)
+    before = {p.pid for p in multiprocessing.active_children()}
+    with TestClient(
+        create_app(configured, service), base_url="http://localhost"
+    ) as session:
+        response = session.post(
+            endpoint, content=image_bytes(), headers={"Content-Type": "image/png"}
+        )
+    assert response.status_code == 504
+    assert response.json()["error"]["code"] == "classification_timeout"
+    assert "küçük" not in response.text
+    assert service.active == 0
+    assert list(limits.temp_parent.iterdir()) == []
     assert {p.pid for p in multiprocessing.active_children()} <= before
 
 

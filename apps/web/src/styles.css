@@ -1464,10 +1464,9 @@ dialog::backdrop {
 .classification-verdict span { font-size: 13px; color: #d0edf1; }
 .classification-verdict strong { font-size: clamp(23px, 2.8vw, 36px); color: #b3f9ec; }
 .classification-scores { display: grid; gap: 12px; }
-.classification-score > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
-.classification-score meter { display: block; width: 100%; height: 12px; accent-color: #53e2c9; }
-.classification-score meter::-webkit-meter-bar { background: #07394b; border: 0; }
-.classification-score meter::-webkit-meter-optimum-value { background: #53e2c9; }
+.classification-score > div:not(.classification-track) { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.classification-track { display: block; width: 100%; height: 12px; background: #07394b; border-radius: 6px; overflow: hidden; }
+.classification-fill { display: block; height: 100%; background: var(--class-color, #53e2c9); border-radius: inherit; }
 @media (max-width: 650px) {
   .classification-panel { padding: 20px; }
   .classification-heading { flex-direction: column; align-items: stretch; }
@@ -1481,9 +1480,6 @@ dialog::backdrop {
 .classification-panel .class-bleached { --class-color: #ffd09a; }
 .classification-panel .class-dead { --class-color: #d8dce9; }
 .classification-verdict strong[class] { color: var(--class-color); }
-.classification-score meter { accent-color: var(--class-color); }
-.classification-score meter::-webkit-meter-optimum-value { background: var(--class-color); }
-.classification-score meter::-moz-meter-bar { background: var(--class-color); }
 @media (max-width: 600px) {
   .classification-mode { width: 100%; }
   .classification-mode button { flex: 1; white-space: normal; }
