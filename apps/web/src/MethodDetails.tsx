@@ -38,7 +38,7 @@ export function MethodDetails({ classifierVisible, selectedMethod, technicalOpen
       </details>
       <section>
         <h3>Görsel kaynakları</h3>
-        <p>Örnek mercan fotoğrafları: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil</a> (Bleached), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir. Okyanus arka planı AquaEnhance için üretilmiştir.</p>
+        <p>Örnek mercan fotoğrafları: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir. Okyanus arka planı AquaEnhance için üretilmiştir.</p>
       </section>
     </div>
   );

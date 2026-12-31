@@ -9,9 +9,9 @@ import { MAX_PIXELS, MAX_UPLOAD_BYTES, statusMessage } from './state.ts';
 import { useWorkspace } from './useWorkspace.ts';
 
 const examples = [
-  { file: 'reef-430.png', label: 'Örnek 1', description: 'Dallı mercanlar ve balıklar' },
-  { file: 'reef-540.png', label: 'Örnek 2', description: 'Kırmızı mercanlar ve resif' },
-  { file: 'reef-410.png', label: 'Örnek 3', description: 'Mavi sularda mercan resifi' },
+  { file: 'reef-150.png', label: 'Örnek 1', description: 'Dallı ve tabakalı mercan resifi' },
+  { file: 'reef-642.png', label: 'Örnek 2', description: 'Açık renkli dallı mercanlar' },
+  { file: 'reef-450.png', label: 'Örnek 3', description: 'Kırmızı yelpaze biçimli mercan' },
 ] as const;
 
 const dimensions = (image: ImageAsset) => `${image.width} × ${image.height} piksel`;

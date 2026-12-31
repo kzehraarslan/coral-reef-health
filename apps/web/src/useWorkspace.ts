@@ -79,7 +79,7 @@ export function useWorkspace() {
   function upload(file: File) {
     return beginUpload(async () => file);
   }
-  function uploadSample(file: 'reef-430.png' | 'reef-540.png' | 'reef-410.png') {
+  function uploadSample(file: 'reef-150.png' | 'reef-642.png' | 'reef-450.png') {
     return beginUpload(async (signal) => {
       const response = await fetch(`/assets/${file}`, { signal, cache: 'force-cache' });
       if (!response.ok) throw new ApiError('invalid_response');
