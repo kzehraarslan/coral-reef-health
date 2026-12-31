@@ -38,7 +38,8 @@ export function MethodDetails({ classifierVisible, selectedMethod, technicalOpen
       </details>
       <section>
         <h3>Görsel kaynakları</h3>
-        <p>Örnek mercan fotoğrafları: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir. Okyanus arka planı AquaEnhance için üretilmiştir.</p>
+        <p>Örnek mercan fotoğrafları: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil (Kaggle)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir. Okyanus arka planı AquaEnhance için üretilmiştir.</p>
+        <p>Veri kümesinin önerdiği akademik kaynak: <a href="https://doi.org/10.3390/bdcc5040053" target="_blank" rel="noreferrer">Jamil, S., Rahman, M. U. ve Haider, A. (2021). Bag of Features (BoF) Based Deep Learning Framework for Bleached Corals Detection. Big Data and Cognitive Computing, 5(4), 53.</a></p>
       </section>
     </div>
   );
