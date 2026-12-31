@@ -153,13 +153,11 @@ export function statusMessage(state: WorkspaceState): string {
     case 'uploading':
       return 'Fotoğraf yükleniyor ve doğrulanıyor…';
     case 'ready':
-      return 'Fotoğraf hazır. İyileştirmeyi başlatabilirsiniz.';
+      return 'Fotoğraf hazır. İşleme başlayabilirsiniz.';
     case 'processing':
       return 'Görüntü işleniyor…';
     case 'done':
-      return state.result?.adaptive
-        ? `İşlem tamamlandı. Seçilen yöntem: ${state.result.adaptive.method}. Tam çözünürlüklü PNG hazır.`
-        : 'İşlem tamamlandı. Tam çözünürlüklü PNG hazır.';
+      return 'İşlem tamamlandı. PNG hazır.';
     case 'changed':
       return 'Ayar değişti. Yeni sonucu görmek için görüntüyü iyileştirin.';
     case 'error':

@@ -89,7 +89,8 @@ test('switching enhancement mode invalidates old result but preserves source and
   const completed = reduce(reduce(adaptive, { type: 'process', id: 6 }), {
     type: 'processed', id: 6, result: { ...asset, adaptive: { method: 'M2C', predictedDelta: 0.01 } },
   });
-  assert.match(statusMessage(completed), /M2C/);
+  assert.match(statusMessage(completed), /PNG hazır/);
+  assert.equal(completed.result?.adaptive?.method, 'M2C');
   const back = reduce(completed, { type: 'mode', id: 7, value: 'manual' });
   assert.equal(back.strength, 0.25);
   assert.equal(back.result, null);

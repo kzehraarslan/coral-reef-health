@@ -1484,3 +1484,87 @@ dialog::backdrop {
   .classification-mode { width: 100%; }
   .classification-mode button { flex: 1; white-space: normal; }
 }
+
+/* Release polish: preserve the ocean identity while improving text contrast. */
+.ocean-light {
+  background:
+    linear-gradient(105deg, rgb(3 32 48 / 55%), rgb(3 32 48 / 26%) 56%, rgb(3 32 48 / 38%)),
+    linear-gradient(180deg, rgb(3 32 48 / 28%), transparent 30%, rgb(3 32 48 / 22%));
+}
+.upload-pod {
+  background: linear-gradient(145deg, rgb(5 64 86 / 68%), rgb(5 69 91 / 48%));
+}
+.processing-bar,
+.classification-panel {
+  background: rgb(5 54 74 / 72%);
+  border-color: rgb(237 252 255 / 32%);
+}
+.sample-attribution {
+  color: #e2f2f5;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+.upload-privacy {
+  margin-top: 12px;
+  color: #e0f1f5;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+.upload-privacy button,
+.inline-link {
+  border: 0;
+  background: none;
+  color: #d7fff5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 5px 0;
+  font: inherit;
+  cursor: pointer;
+}
+.inline-link { align-self: start; }
+.result-placeholder p {
+  font-size: clamp(15px, 1.6vw, 20px);
+  line-height: 1.5;
+  max-width: 85%;
+}
+.neutral-control,
+.workspace-footnote,
+.photo-meta { font-size: 13px; }
+.method-link,
+.site-footer,
+.site-footer button { font-size: 13px; }
+.control-label,
+.comparison-switch button,
+.adaptive-summary { font-size: 13px; }
+.comparison-switch button { min-height: 40px; }
+.range-ends,
+.compare-range-label { font-size: 12px; }
+input[type="range"]:disabled { opacity: .55; cursor: not-allowed; }
+.classification-heading p,
+.classification-mode-description,
+.classification-note { font-size: 14px; line-height: 1.55; }
+.classification-mode-description { margin: 12px 0 0; color: #d0edf1; }
+.classification-note { color: #d0edf1; }
+.classification-score-label { font-size: 13px; }
+.classification-score > div:not(.classification-track) { font-size: 14px; padding-bottom: 4px; }
+.classification-score strong { font-variant-numeric: tabular-nums; }
+.classification-track { background: #062b3b; }
+.text-dialog { max-height: calc(100svh - 32px); overflow-y: auto; }
+.method-content { display: grid; gap: 20px; }
+.method-content h3 { margin: 0; font-size: 15px; font-weight: 650; color: #f2fcff; }
+.text-dialog .method-content p { margin: 6px 0 0; font-size: 14px; line-height: 1.65; }
+.method-content a { text-decoration: underline; text-underline-offset: 3px; }
+.technical-details { border: 1px solid rgb(242 252 255 / 25%); border-radius: 12px; padding: 8px 14px 12px; }
+.technical-details summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 9px 0; }
+.technical-result { margin: 10px 0; padding: 8px 12px; border-left: 2px solid var(--aqua); background: rgb(3 47 73 / 40%); }
+@media (max-width: 650px) {
+  .site-footer, .site-footer button { font-size: 12px; }
+  .photo-meta { font-size: 12px; }
+  .comparison-switch button { min-height: 44px; }
+  .upload-privacy { font-size: 13px; }
+  .classification-mode { width: 100%; }
+  .classification-mode button { flex: 1; white-space: normal; justify-content: center; }
+  .processing-actions .button { font-size: 13px; }
+}

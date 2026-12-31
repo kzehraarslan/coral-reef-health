@@ -83,3 +83,12 @@ test('classification timeout gives a model-specific retry message', async () => 
     { code: 'classification_timeout', message: 'Model yükleme veya analiz zaman aşımına uğradı. Biraz sonra yeniden deneyin.' });
   }
 });
+
+test('score labels avoid absolute certainty at the display extremes', async () => {
+  const { formatModelScore } = await import('../../apps/web/src/display.ts');
+  assert.equal(formatModelScore(0), '≤%0,01');
+  assert.equal(formatModelScore(1), '≥%99,99');
+  assert.equal(formatModelScore(0.000001), '≤%0,01');
+  assert.equal(formatModelScore(0.999999), '≥%99,99');
+  assert.equal(formatModelScore(0.676), '%67,6');
+});

@@ -3,6 +3,7 @@ import type { ChangeEvent, CSSProperties, DragEvent, FormEvent, ReactNode } from
 import { ClassificationPanel } from './ClassificationPanel.tsx';
 import { Icon } from './Icon.tsx';
 import { Modal } from './Modal.tsx';
+import { MethodDetails } from './MethodDetails.tsx';
 import type { ImageAsset } from './state.ts';
 import { MAX_PIXELS, MAX_UPLOAD_BYTES, statusMessage } from './state.ts';
 import { useWorkspace } from './useWorkspace.ts';
@@ -62,7 +63,6 @@ function Photograph({
           <div className="result-placeholder" style={{ aspectRatio: ratio }}>
             <Icon name="compare" />
             <p>{placeholder}</p>
-            <span>Renk dengesi ve kontrast</span>
           </div>
         )}
       </div>
@@ -87,7 +87,7 @@ export default function App() {
   const [mode, setMode] = useState<'side' | 'slider'>('side');
   const [comparison, setComparison] = useState(50);
   const [neutral, setNeutral] = useState(false);
-  const [method, setMethod] = useState(false);
+  const [method, setMethod] = useState<'summary' | 'technical' | null>(null);
   const [viewer, setViewer] = useState<'source' | 'result' | null>(null);
   const [sampleError, setSampleError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
@@ -184,7 +184,7 @@ export default function App() {
               </button>
             )}
           </nav>
-          <button className="method-link" type="button" onClick={() => setMethod(true)}>
+          <button className="method-link" type="button" onClick={() => setMethod('summary')}>
             <Icon name="info" />
             <span>Yöntem</span>
           </button>
@@ -195,7 +195,7 @@ export default function App() {
               <div className="welcome-story">
                 <p className="eyebrow">
                   <span className="small-rule" />
-                  Su altı görüntü iyileştirme
+                  {classifierVisible ? 'Su altı görüntü iyileştirme ve mercan analizi' : 'Su altı görüntü iyileştirme'}
                 </p>
                 <h1 id="welcome-title">
                   Su altına
@@ -203,8 +203,8 @@ export default function App() {
                   <span>yeni bir bakış.</span>
                 </h1>
                 <p className="hero-description">
-                  Fotoğraflarınızın renk ve kontrastını düzenleyin. Her değişikliği orijinaliyle yan
-                  yana görün.
+                  Su altı fotoğraflarınızın renk ve kontrastını iyileştirin, orijinaliyle karşılaştırın.
+                  {classifierVisible && ' Mercanların sağlık durumunu araştırma modeliyle değerlendirin.'}
                 </p>
                 <section className="sample-gallery" aria-labelledby="sample-gallery-title">
                   <p className="sample-gallery-title" id="sample-gallery-title">Örnek görüntülerle deneyin</p>
@@ -223,7 +223,7 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  <p style={{ fontSize: '11px', lineHeight: 1.5, color: '#cbe8ee', margin: '10px 0 0' }}>
+                  <p className="sample-attribution">
                     Kaynak: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>BHD Corals — Sonain Jamil</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>CC BY 4.0</a>
                     {' · PNG biçimine dönüştürülmüştür.'}
                   </p>
@@ -231,9 +231,7 @@ export default function App() {
               </div>
               <div className="upload-pod glass" aria-busy={loading}>
                 <div className="pod-heading">
-                  <span className="pod-index">01</span>
-                  <span>Fotoğrafınızla başlayın</span>
-                  <span className="pod-dot" aria-hidden="true" />
+                  <span>Fotoğraf yükle</span>
                 </div>
                 <section
                   aria-label="Fotoğraf yükleme alanı"
@@ -257,11 +255,9 @@ export default function App() {
                   <div className="upload-symbol" aria-hidden="true">
                     <Icon name="upload" />
                   </div>
-                  <h2>{loading ? 'Fotoğraf hazırlanıyor…' : 'Okyanustan bir kare.'}</h2>
+                  <h2>{loading ? 'Fotoğraf hazırlanıyor…' : 'Fotoğraf seçin'}</h2>
                   <p>
-                    Fotoğrafınızı bu alana sürükleyin
-                    <br />
-                    veya cihazınızdan seçin.
+                    Görüntüyü buraya sürükleyin veya cihazınızdan seçin.
                   </p>
                   <button
                     className="button button-aqua"
@@ -272,10 +268,11 @@ export default function App() {
                   </button>
                 </section>
                 <div className="upload-formats">
-                  <span>8 bit PNG veya JPEG</span>
+                  <span>PNG veya JPEG (8 bit)</span>
                   <span>·</span>
-                  <span>{MAX_PIXELS / 1_000_000} MP · {MAX_UPLOAD_BYTES / (1024 * 1024)} MiB</span>
+                  <span>En fazla {MAX_PIXELS / 1_000_000} MP · {MAX_UPLOAD_BYTES / (1024 * 1024)} MiB</span>
                 </div>
+                <p className="upload-privacy">Görüntüler işleme servisine gönderilir; normal işlem sonunda geçici dosyalar silinir. <button type="button" onClick={() => setMethod('summary')}>Gizlilik ve kullanım</button></p>
                 {(state.error || sampleError) && (
                   <p className="upload-error" role="alert">
                     {sampleError || state.error}
@@ -292,8 +289,7 @@ export default function App() {
             <section className="screen workspace-screen" aria-labelledby="workspace-title">
               <div className="workspace-heading">
                 <div>
-                  <p className="eyebrow">Görüntü çalışma alanı</p>
-                  <h1 id="workspace-title">İki görünüm. Tek fotoğraf.</h1>
+                  <h1 id="workspace-title">Görüntü karşılaştırma</h1>
                 </div>
                 <div className="workspace-view-tools">
                   <label className="neutral-control">
@@ -302,7 +298,7 @@ export default function App() {
                       checked={neutral}
                       onChange={(event) => setNeutral(event.currentTarget.checked)}
                     />
-                    Nötr çevre
+                    Nötr arka plan
                   </label>
                   <fieldset className="comparison-switch">
                     <legend className="visually-hidden">Karşılaştırma görünümü</legend>
@@ -311,7 +307,7 @@ export default function App() {
                       aria-pressed={mode === 'side' || !state.result}
                       onClick={() => setMode('side')}
                     >
-                      Yan yana
+                      İki görünüm
                     </button>
                     <button
                       type="button"
@@ -320,7 +316,7 @@ export default function App() {
                       onClick={() => setMode('slider')}
                     >
                       <Icon name="compare" />
-                      Karşılaştır
+                      Kaydırmalı
                     </button>
                   </fieldset>
                 </div>
@@ -363,8 +359,8 @@ export default function App() {
                       busy
                         ? 'Görüntü işleniyor…'
                         : state.phase === 'changed'
-                          ? 'Yeni ayar, yeni görünüm.'
-                          : 'Yeni görünüm burada.'
+                          ? 'Yeni ayarı uygulamak için görüntüyü iyileştirin.'
+                          : 'İyileştirilmiş görüntü burada gösterilir.'
                     }
                   />
                 </div>
@@ -400,7 +396,7 @@ export default function App() {
                     </div>
                   </div>
                   <label className="compare-range-label" htmlFor="compare-range">
-                    Karşılaştırma çizgisi · %{comparison}
+                    Karşılaştırma · %{comparison}
                     <input
                       id="compare-range"
                       type="range"
@@ -420,22 +416,24 @@ export default function App() {
                     <button
                       type="button"
                       aria-pressed={!adaptive}
+                      disabled={busy || classifying}
                       onClick={() => {
                         setViewer(null);
                         setEnhancementMode('manual');
                       }}
                     >
-                      Manuel (V1)
+                      Manuel
                     </button>
                     <button
                       type="button"
                       aria-pressed={adaptive}
+                      disabled={busy || classifying}
                       onClick={() => {
                         setViewer(null);
                         setEnhancementMode('adaptive');
                       }}
                     >
-                      Adaptif (V2)
+                      Otomatik
                     </button>
                   </fieldset>
                 </div>
@@ -443,25 +441,14 @@ export default function App() {
                   <div className="balance-control adaptive-summary" aria-live="polite">
                     {selectedMethod ? (
                       <>
-                        <strong>Seçilen yöntem: {selectedMethod.method}</strong>
-                        <span>
-                          {selectedMethod.method === 'A05'
-                            ? 'Maskeli beyaz dengesi + CLAHE'
-                            : 'Renk düzeltme matrisi + CLAHE'}
-                        </span>
-                        <span>
-                          Tahmini SSIM farkı (M2C − A05):{' '}
-                          {selectedMethod.predictedDelta.toLocaleString('tr-TR', {
-                            maximumSignificantDigits: 5,
-                            signDisplay: 'exceptZero',
-                          })}
-                        </span>
-                        <small>Ölçülmüş kalite skoru değildir.</small>
+                        <strong>Uygulanan yöntem</strong>
+                        <span>{selectedMethod.method === 'A05' ? 'Beyaz dengesi ve kontrast' : 'Renk düzeltme ve kontrast'}</span>
+                        <button type="button" className="inline-link" onClick={() => setMethod('technical')}>Teknik ayrıntılar</button>
                       </>
                     ) : (
                       <>
                         <strong>Otomatik yöntem seçimi</strong>
-                        <span>Random Forest, A05 ve M2C arasından görüntüye uygun yöntemi seçer.</span>
+                        <span>Görüntüye uygun iyileştirme yöntemi otomatik seçilir.</span>
                       </>
                     )}
                   </div>
@@ -471,8 +458,7 @@ export default function App() {
                       <label htmlFor="wb-range">Beyaz dengesi</label>
                       <output htmlFor="wb-range">
                         {state.strength.toLocaleString('tr-TR', {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
+                          style: 'percent', maximumFractionDigits: 0,
                         })}
                       </output>
                     </div>
@@ -483,11 +469,13 @@ export default function App() {
                       max="1"
                       step="0.05"
                       value={state.strength}
+                      disabled={busy || classifying}
+                      aria-valuetext={state.strength.toLocaleString('tr-TR', { style: 'percent' })}
                       onChange={(event) => changeStrength(Number(event.currentTarget.value))}
                     />
                     <div className="range-ends" aria-hidden="true">
-                      <span>Yumuşak</span>
-                      <span>Güçlü</span>
+                      <span>Düşük</span>
+                      <span>Yüksek</span>
                     </div>
                   </div>
                 )}
@@ -510,6 +498,7 @@ export default function App() {
                         reset();
                       }}
                       aria-label="Beyaz dengesini sıfırla"
+                      disabled={busy || classifying}
                     >
                       <Icon name="reset" />
                     </button>
@@ -521,30 +510,31 @@ export default function App() {
                       download="aquaenhance.png"
                     >
                       <Icon name="download" />
-                      PNG indir
+                      Görüntüyü indir
                     </a>
                   ) : (
                     <button className="button button-pearl" type="button" disabled>
                       <Icon name="download" />
-                      PNG indir
+                      Görüntüyü indir
                     </button>
                   )}
                 </div>
               </form>
-              {classifierVisible && (
-                <ClassificationPanel state={state.classification} mode={state.classificationMode} onModeChange={setClassificationMode} disabled={busy} onAnalyze={() => void classify()} />
-              )}
-              <div className="workspace-footnote">
-                <span>Önizleme büyür; dosya çözünürlüğü korunur.</span>
-                <button type="button" onClick={() => fileInput.current?.click()}>
-                  Başka fotoğraf seç <Icon name="arrow" />
-                </button>
-              </div>
               {(state.phase === 'error' || sampleError) && (
                 <p className="upload-error" role="alert">
                   {sampleError || state.error}
                 </p>
               )}
+              {classifierVisible && (
+                <ClassificationPanel state={state.classification} mode={state.classificationMode} onModeChange={setClassificationMode} disabled={busy} onAnalyze={() => void classify()} />
+              )}
+              <div className="workspace-footnote">
+                <span>Çıktı PNG biçimindedir ve orijinal piksel boyutunu korur.</span>
+                <button type="button" onClick={() => fileInput.current?.click()}>
+                  Başka fotoğraf seç <Icon name="arrow" />
+                </button>
+              </div>
+
             </section>
           )}
           <input
@@ -556,7 +546,7 @@ export default function App() {
             aria-label="Fotoğraf dosyası"
           />
         </main>
-        <p className="live-status" role="status" aria-live="polite" aria-atomic="true">
+        <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
           {state.phase !== 'error' ? statusMessage(state) : ''}
         </p>
         <footer className="site-footer">
@@ -565,38 +555,14 @@ export default function App() {
             <span className="footer-dot" />
             Su altı görüntüleme
           </span>
-          <button type="button" onClick={() => setMethod(true)}>
-            Yöntem ve sınırlar <Icon name="arrow" />
+          <button type="button" onClick={() => setMethod('summary')}>
+            Yöntem ve kullanım <Icon name="arrow" />
           </button>
         </footer>
       </div>
       {method && (
-        <Modal title="Yöntem ve sınırlar" onClose={() => setMethod(false)}>
-          <p>
-            Manuel (V1): Bilateral filtre (çap 9, sigma 75/75) → kısmi Gray World beyaz dengesi (varsayılan 0,50)
-            → doğrudan gamma (0,85) → LAB-L CLAHE (limit 2, 8 × 8 ızgara).
-          </p>
-          <p>
-            Adaptif (V2): dondurulmuş Random Forest modeli orijinal görüntünün 18 özelliğini
-            kullanarak A05 (maskeli beyaz dengesi + CLAHE) veya M2C (renk düzeltme matrisi +
-            CLAHE) yöntemini seçer. Tahmin edilen SSIM farkı iki aday arasındaki model
-            tahminidir; ölçülmüş SSIM veya güven olasılığı değildir.
-          </p>
-          <p>
-            İşlem renk ve kontrastı değiştirir. Fiziksel renk doğruluğu veya sınıflandırma başarısı
-            artışı garanti edilmez. Mercan analizi yalnız orijinal görüntüyü kullanır; BHD üzerinde üç sınıflı (sağlıklı, beyazlaşmış, ölü) ve BHD + NOAA üzerinde iki sınıflı araştırma modelleri sunar. İki mod farklı etiket uzaylarına ve veri kaynaklarına sahiptir; skorlar kalibre edilmemiştir, biyolojik teşhis değildir. İnce dokular ve
-            ayrıntılar azalabilir; bu etki kontrollü yöntem değerlendirmesi gerektirir.
-          </p>
-          <p>
-            Görüntü yönü dosya bilgisine göre düzeltilir; şeffaf alanlar beyazla birleştirilir ve
-            dosya 8 bit RGB olarak işlenir. Renk profili kalibrasyonu yapılmaz. Önizleme büyütmesi
-            dosya çözünürlüğünü değiştirmez. Renk değerlendirmesi için nötr çevreyi
-            kullanabilirsiniz.
-          </p>
-          <p>
-            Atmosfer görseli AquaEnhance için üretilmiştir. Örnek mercan fotoğrafları yöntemin görsel olarak denenmesi içindir. Kaynak: <a href="https://www.kaggle.com/datasets/sonainjamil/bhd-corals" target="_blank" rel="noreferrer">BHD Corals — Sonain Jamil</a> (Bleached), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Örnekler PNG biçimine dönüştürülmüştür; iyileştirilmiş sonuçlar AquaEnhance tarafından işlenir.
-            Seçilen veya yüklenen görüntüler işleme servisine gönderilir.
-          </p>
+        <Modal title="Yöntem ve kullanım" onClose={() => setMethod(null)}>
+          <MethodDetails classifierVisible={classifierVisible} selectedMethod={selectedMethod} technicalOpen={method === 'technical'} />
         </Modal>
       )}
       {displayedImage && (
