@@ -60,6 +60,11 @@ input {
   outline: 2px solid var(--pearl);
   box-shadow: 0 0 0 6px rgb(3 47 73 / 75%);
 }
+/* The skip-link target is a content region, not an interactive control. */
+#content:focus {
+  outline: none;
+  box-shadow: none;
+}
 h1,
 h2,
 p,
