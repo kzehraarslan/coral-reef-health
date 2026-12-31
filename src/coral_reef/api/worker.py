@@ -17,6 +17,7 @@ def process_image(
     adaptive_model_path: str | None = None,
     classifier_model_path: str | None = None,
     bhd_classifier: bool = False,
+    gradcam: bool = False,
 ) -> None:
     try:
         # Heavy imports and decoding remain inside the killable worker.
@@ -53,6 +54,22 @@ def process_image(
                     "Sınıflandırma modeli şu anda kullanılamıyor.",
                     503,
                 ) from exc
+            if gradcam:
+                from coral_reef.classification.bhd import MODEL_ID
+
+                try:
+                    label, overlay = classifier.explain(image)
+                except ValueError as exc:
+                    raise ImageRequestError(
+                        "explanation_unavailable",
+                        "Bu görüntü için anlamlı bir odak haritası oluşturulamadı.",
+                        422,
+                    ) from exc
+                Path(output).write_bytes(encode_png(overlay))
+                height, width = overlay.shape[:2]
+                channel.send({"ok": True, "width": width, "height": height,
+                              "label": label, "model_id": MODEL_ID})
+                return
             result = classifier.predict(image)
             channel.send({"ok": True, "classification": asdict(result)})
             return

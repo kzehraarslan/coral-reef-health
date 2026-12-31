@@ -184,3 +184,86 @@ def test_real_bhd_checkpoint_reference_and_api(monkeypatch, tmp_path, photo):
         )
         assert client.post(ENDPOINT, content=b"bad", headers=HEADERS).status_code == 422
     assert not list(tmp_path.iterdir())
+
+
+def test_gradcam_known_feature_map_and_no_parameter_gradients():
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("timm")
+    pytest.importorskip("cv2")
+    from torch import nn
+    from coral_reef.classification.bhd import FrozenBHDClassifier
+
+    class Backbone(nn.Module):
+        def forward_features(self, x):
+            return torch.tensor([[[[0., 1.], [2., 4.]]]])
+
+        def forward_head(self, x):
+            return x.mean(dim=(2, 3))
+
+        def forward(self, x):
+            return self.forward_head(self.forward_features(x))
+
+    class Net(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.backbone = Backbone()
+            self.classifier = nn.Linear(1, 3, bias=False)
+            with torch.no_grad():
+                self.classifier.weight.copy_(torch.tensor([[0.], [1.], [-1.]]))
+
+        def forward(self, x):
+            return self.classifier(self.backbone(x))
+
+    net = Net()
+    model = FrozenBHDClassifier(net)
+    raw = np.zeros((80, 160, 3), np.uint8)
+    before = model.predict(raw)
+    label, overlay = model.explain(raw)
+    assert label == before.label == "dead"
+    assert overlay.shape == raw.shape and overlay.dtype == np.uint8
+    assert overlay[0, 0, 2] > overlay[0, 0, 0]  # low = blue
+    assert overlay[-1, -1, 0] > overlay[-1, -1, 2]  # high = red
+    assert all(p.grad is None for p in net.parameters())
+    assert model.predict(raw) == before
+    with torch.no_grad():
+        net.classifier.weight.zero_()
+    with pytest.raises(ValueError, match="positive activation"):
+        model.explain(raw)
+
+
+def test_gradcam_endpoint_guards(monkeypatch, photo):
+    monkeypatch.delenv(KEY, raising=False)
+    endpoint = ENDPOINT + "/gradcam"
+    with TestClient(create_app(), base_url="http://localhost") as client:
+        assert client.post(endpoint, content=photo[1], headers=HEADERS).status_code == 503
+        assert client.post(endpoint + "?label=dead", content=photo[1], headers=HEADERS).status_code == 400
+        assert client.post(endpoint, content=photo[1]).status_code == 415
+        assert client.post(endpoint, content=photo[1], headers={**HEADERS, "Origin": "https://example.com"}).status_code == 403
+    monkeypatch.setenv(KEY, "/private/model.pt")
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "demo.onrender.com")
+    with TestClient(create_app(), base_url="https://demo.onrender.com") as client:
+        assert client.post(endpoint, content=photo[1], headers=HEADERS).status_code == 503
+
+
+def test_real_bhd_gradcam_api(monkeypatch, tmp_path):
+    path = os.environ.get("AQUAENHANCE_TEST_BHD_MODEL_PATH")
+    if not path:
+        pytest.skip("Private BHD weights not supplied")
+    pytest.importorskip("torch")
+    pytest.importorskip("timm")
+    monkeypatch.setenv(KEY, str(Path(path).resolve()))
+    samples = Path(__file__).resolve().parents[1] / "apps/web/public/assets"
+    with TestClient(create_app(ServiceLimits(temp_parent=tmp_path)), base_url="http://localhost") as client:
+        for name in ("reef-150.png", "reef-642.png", "reef-450.png"):
+            payload = (samples / name).read_bytes()
+            prediction = client.post(ENDPOINT, content=payload, headers=HEADERS)
+            assert prediction.status_code == 200, prediction.text
+            result = client.post(ENDPOINT + "/gradcam", content=payload, headers=HEADERS)
+            assert result.status_code == 200, result.text
+            assert result.headers["X-Target-Class"] == prediction.json()["label"]
+            assert result.headers["X-Model-ID"] == prediction.json()["model_id"]
+            assert result.headers["Cache-Control"] == "no-store"
+            with Image.open(io.BytesIO(result.content)) as overlay:
+                assert overlay.size == (227, 227)
+                assert overlay.mode == "RGB"
+            assert not list(tmp_path.iterdir())

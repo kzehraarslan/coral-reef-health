@@ -42,6 +42,11 @@ export function useWorkspace() {
     [resultUrl],
   );
 
+  const explanationUrl = state.explanation.phase === 'done' ? state.explanation.image.url : undefined;
+  useEffect(() => () => {
+    if (explanationUrl) URL.revokeObjectURL(explanationUrl);
+  }, [explanationUrl]);
+
   async function beginUpload(getFile: (signal: AbortSignal) => Promise<File>) {
     const id = invalidate();
     const controller = new AbortController();
@@ -89,7 +94,7 @@ export function useWorkspace() {
 
   async function process() {
     const current = latest.current;
-    if (!current.source || current.phase === 'processing' || current.classification.phase === 'running') return;
+    if (!current.source || current.phase === 'processing' || current.classification.phase === 'running' || current.explanation.phase === 'running') return;
     const id = invalidate();
     const controller = new AbortController();
     pending.current = controller;
@@ -124,7 +129,7 @@ export function useWorkspace() {
   }
   async function classify() {
     const current = latest.current;
-    if (!current.source || current.phase === 'processing' || current.classification.phase === 'running') return;
+    if (!current.source || current.phase === 'processing' || current.classification.phase === 'running' || current.explanation.phase === 'running') return;
     const id = invalidate();
     const controller = new AbortController();
     pending.current = controller;
@@ -140,9 +145,35 @@ export function useWorkspace() {
       if (id === sequence.current) pending.current = null;
     }
   }
+  async function explain() {
+    const current = latest.current;
+    if (!current.source || current.phase === 'processing' || current.classification.phase !== 'done' || current.classificationMode !== 'bhd' || current.explanation.phase === 'running') return;
+    const id = invalidate();
+    const controller = new AbortController();
+    pending.current = controller;
+    send({ type: 'explain', id });
+    try {
+      const response = await requestImage('classify/bhd/gradcam', current.source.blob, current.strength, controller.signal, fetch, current.classification.result);
+      if (id !== sequence.current || controller.signal.aborted) return;
+      const scale = Math.min(1, 768 / Math.max(current.source.width, current.source.height));
+      if (response.width !== Math.max(1, Math.round(current.source.width * scale)) ||
+          response.height !== Math.max(1, Math.round(current.source.height * scale)))
+        throw new ApiError('invalid_response');
+      send({ type: 'explained', id, image: { ...response, name: 'gradcam.png', url: URL.createObjectURL(response.blob) } });
+    } catch (error) {
+      if (id !== sequence.current || controller.signal.aborted) return;
+      send({ type: 'explanationFailed', id, message: error instanceof ApiError ? error.message : new ApiError('invalid_response').message });
+    } finally {
+      if (id === sequence.current) pending.current = null;
+    }
+  }
+  function hideExplanation() {
+    if (latest.current.phase === 'processing' || latest.current.classification.phase === 'running') return;
+    send({ type: 'hideExplanation', id: invalidate() });
+  }
   function setClassificationMode(value: ClassificationMode) {
     const current = latest.current;
-    if (current.phase === 'processing' || current.phase === 'uploading' || current.classification.phase === 'running' || current.classificationMode === value) return;
+    if (current.phase === 'processing' || current.phase === 'uploading' || current.classification.phase === 'running' || current.explanation.phase === 'running' || current.classificationMode === value) return;
     send({ type: 'classificationMode', id: invalidate(), value });
   }
   function setEnhancementMode(value: EnhancementMode) {
@@ -161,5 +192,5 @@ export function useWorkspace() {
   function clear() {
     send({ type: 'clear', id: invalidate() });
   }
-  return { state, upload, uploadSample, process, classify, setClassificationMode, setStrength, setEnhancementMode, reset, clear };
+  return { state, upload, uploadSample, process, classify, explain, hideExplanation, setClassificationMode, setStrength, setEnhancementMode, reset, clear };
 }

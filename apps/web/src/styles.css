@@ -1573,3 +1573,36 @@ input[type="range"]:disabled { opacity: .55; cursor: not-allowed; }
   .classification-mode button { flex: 1; white-space: normal; justify-content: center; }
   .processing-actions .button { font-size: 13px; }
 }
+
+/* Optional explanation, deliberately separate from the classification scores. */
+.gradcam-panel {
+  border-top: 1px solid rgba(206, 241, 248, .22);
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+.gradcam-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.gradcam-heading h3 { margin: 0 0 .35rem; font-size: 1.1rem; }
+.gradcam-heading p { margin: 0; color: #d3e9ef; font-size: .9rem; }
+.gradcam-figure { margin: 1.25rem auto 0; max-width: 37rem; }
+.gradcam-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 28rem;
+  object-fit: contain;
+  background: #062e40;
+  border-radius: .75rem;
+}
+.gradcam-figure figcaption { margin-top: .75rem; color: #d3e9ef; font-size: .85rem; }
+.gradcam-legend { display: flex; align-items: center; gap: .75rem; }
+.gradcam-scale {
+  flex: 1; height: .6rem; border-radius: 999px;
+  background: linear-gradient(to right, #000080, #0000ff, #00ffff, #ffff00, #ff0000, #800000);
+}
+.gradcam-figure figcaption p { margin: .6rem 0 0; }

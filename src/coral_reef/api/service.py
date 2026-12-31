@@ -82,6 +82,16 @@ class ProcessingService:
         )
         return result["classification"]
 
+    async def run_gradcam(self, request: Request, media_type: str) -> tuple[bytes, dict]:
+        if not self.bhd_model_path:
+            raise ImageRequestError(
+                "classifier_unavailable", "Sınıflandırma modeli şu anda kullanılamıyor.", 503
+            )
+        return await self._run(
+            request, media_type, None, classifier_model_path=self.bhd_model_path,
+            bhd_classifier=True, gradcam=True,
+        )
+
     async def _run(
         self,
         request: Request,
@@ -91,6 +101,7 @@ class ProcessingService:
         adaptive_model_path: str | None = None,
         classifier_model_path: str | None = None,
         bhd_classifier: bool = False,
+        gradcam: bool = False,
     ) -> tuple[bytes, dict]:
         # No await separates admission from increment on the ASGI event loop.
         if self.active >= self.limits.max_active_requests:
@@ -116,8 +127,9 @@ class ProcessingService:
                     adaptive_model_path=adaptive_model_path,
                     classifier_model_path=classifier_model_path,
                     bhd_classifier=bhd_classifier,
+                    gradcam=gradcam,
                 )
-                if classifier_model_path is not None:
+                if classifier_model_path is not None and not gradcam:
                     return b"", result
                 # A valid RGB8 PNG is bounded by pixel count plus encoding overhead.
                 if output.stat().st_size > self.limits.max_pixels * 4 + 1024 * 1024:
@@ -166,6 +178,7 @@ class ProcessingService:
         adaptive_model_path: str | None = None,
         classifier_model_path: str | None = None,
         bhd_classifier: bool = False,
+        gradcam: bool = False,
     ) -> dict:
         context = multiprocessing.get_context("spawn")
         receive, send = context.Pipe(duplex=False)
@@ -175,6 +188,7 @@ class ProcessingService:
                     self.worker,
                     classifier_model_path=classifier_model_path,
                     bhd_classifier=True,
+                    **({'gradcam': True} if gradcam else {}),
                 )
                 if classifier_model_path is not None and bhd_classifier
                 else partial(self.worker, classifier_model_path=classifier_model_path)

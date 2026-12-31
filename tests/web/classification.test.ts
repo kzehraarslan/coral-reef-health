@@ -92,3 +92,52 @@ test('score labels avoid absolute certainty at the display extremes', async () =
   assert.equal(formatModelScore(0.999999), '≥%99,99');
   assert.equal(formatModelScore(0.676), '%67,6');
 });
+
+const bhdResult: ClassificationResult = {
+  model_id: 'efficientnet_b3_bhd_raw_seed42_epoch6', label: 'dead',
+  score_bleached: 0.1, score_dead: 0.8, score_healthy: 0.1,
+};
+
+test('Grad-CAM sends the original and requires matching class and model metadata', async () => {
+  const { requestImage } = await import('../../apps/web/src/api.ts');
+  const headers = {
+    'Content-Type': 'image/png', 'X-Image-Width': '227', 'X-Image-Height': '227',
+    'X-Target-Class': 'dead', 'X-Model-ID': bhdResult.model_id,
+  };
+  const response = await requestImage('classify/bhd/gradcam', blob, 0.5, new AbortController().signal, async (url, options) => {
+    assert.equal(url, '/api/classify/bhd/gradcam');
+    assert.equal(options?.body, blob);
+    return new Response(blob, { headers });
+  }, bhdResult);
+  assert.equal(response.width, 227);
+  for (const invalid of [
+    { ...headers, 'X-Target-Class': 'healthy' },
+    { ...headers, 'X-Model-ID': 'other' },
+    { ...headers, 'X-Image-Width': '769' },
+  ]) {
+    await assert.rejects(requestImage('classify/bhd/gradcam', blob, 0.5, new AbortController().signal,
+      async () => new Response(blob, { headers: invalid }), bhdResult), { code: 'invalid_response' });
+  }
+});
+
+test('Grad-CAM preserves results, blocks concurrent work and rejects stale overlays', () => {
+  let s = workspaceReducer(initialState, { type: 'upload', id: 1 });
+  s = workspaceReducer(s, { type: 'loaded', id: 1, source });
+  s = workspaceReducer(s, { type: 'process', id: 2 });
+  s = workspaceReducer(s, { type: 'processed', id: 2, result: source });
+  s = workspaceReducer(s, { type: 'classify', id: 3 });
+  s = workspaceReducer(s, { type: 'classified', id: 3, result: bhdResult });
+  const classified = s.classification;
+  s = workspaceReducer(s, { type: 'explain', id: 4 });
+  assert.equal(s.explanation.phase, 'running');
+  assert.equal(workspaceReducer(s, { type: 'process', id: 5 }), s);
+  s = workspaceReducer(s, { type: 'explained', id: 4, image: source });
+  assert.equal(s.classification, classified);
+  assert.equal(s.result, source);
+  assert.equal(s.explanation.phase, 'done');
+  s = workspaceReducer(s, { type: 'classificationMode', id: 5, value: 'binary' });
+  assert.equal(s.explanation.phase, 'idle');
+  assert.equal(workspaceReducer(s, { type: 'explained', id: 4, image: source }), s);
+  const replaced = workspaceReducer(s, { type: 'upload', id: 6 });
+  assert.equal(replaced.explanation.phase, 'idle');
+});

@@ -199,6 +199,7 @@ def create_app(
 
     @application.post("/api/classify")
     @application.post("/api/classify/bhd")
+    @application.post("/api/classify/bhd/gradcam")
     async def classify(request: Request):
         if request.query_params:
             raise ImageRequestError(
@@ -217,6 +218,15 @@ def create_app(
             raise ImageRequestError(
                 "media_type", "Yalnız PNG ve JPEG dosyaları destekleniyor.", 415
             )
+        if request.url.path == "/api/classify/bhd/gradcam":
+            payload, result = await service.run_gradcam(request, media_type)
+            return Response(payload, media_type="image/png", headers={
+                "Cache-Control": "no-store",
+                "X-Image-Width": str(result["width"]),
+                "X-Image-Height": str(result["height"]),
+                "X-Target-Class": result["label"],
+                "X-Model-ID": result["model_id"],
+            })
         if request.url.path == "/api/classify/bhd":
             result = await service.run_classification(request, media_type, bhd=True)
         else:

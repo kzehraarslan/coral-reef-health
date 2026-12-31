@@ -1,16 +1,20 @@
-import type { ClassificationMode, ClassificationState } from './state.ts';
+import type { ClassificationMode, ClassificationState, ExplanationState } from './state.ts';
 
 import { formatModelScore } from './display.ts';
 const labels = { healthy: 'Sağlıklı', bleached: 'Beyazlaşmış', dead: 'Ölü' } as const;
 
-export function ClassificationPanel({ state, mode, disabled, onAnalyze, onModeChange }: {
+export function ClassificationPanel({ state, mode, disabled, onAnalyze, onModeChange, explanation, onExplain, onHideExplanation }: {
   state: ClassificationState;
   mode: ClassificationMode;
   disabled: boolean;
+  explanation: ExplanationState;
+  onExplain: () => void;
+  onHideExplanation: () => void;
   onAnalyze: () => void;
   onModeChange: (mode: ClassificationMode) => void;
 }) {
   const running = state.phase === 'running';
+  const explaining = explanation.phase === 'running';
   const result = state.phase === 'done' ? state.result : null;
   const scores = result ? [
     { key: 'healthy' as const, score: result.score_healthy },
@@ -18,20 +22,20 @@ export function ClassificationPanel({ state, mode, disabled, onAnalyze, onModeCh
     ...('score_dead' in result ? [{ key: 'dead' as const, score: result.score_dead }] : []),
   ] : [];
   return (
-    <section className="classification-panel glass" aria-labelledby="classification-title" aria-busy={running}>
+    <section className="classification-panel glass" aria-labelledby="classification-title" aria-busy={running || explaining}>
       <div className="classification-heading">
         <div>
           <h2 id="classification-title">Mercan sağlığı analizi</h2>
           <p>Analiz orijinal görüntü üzerinden yapılır.</p>
         </div>
-        <button type="button" className="button button-aqua" onClick={onAnalyze} disabled={disabled || running}>
+        <button type="button" className="button button-aqua" onClick={onAnalyze} disabled={disabled || running || explaining}>
           {running ? 'Analiz ediliyor…' : 'Mercanı analiz et'}
         </button>
       </div>
       <fieldset className="comparison-switch classification-mode">
         <legend className="visually-hidden">Analiz modu</legend>
-        <button type="button" aria-pressed={mode === 'bhd'} disabled={disabled || running} onClick={() => onModeChange('bhd')}>Genel sağlık</button>
-        <button type="button" aria-pressed={mode === 'binary'} disabled={disabled || running} onClick={() => onModeChange('binary')}>Beyazlaşma</button>
+        <button type="button" aria-pressed={mode === 'bhd'} disabled={disabled || running || explaining} onClick={() => onModeChange('bhd')}>Genel sağlık</button>
+        <button type="button" aria-pressed={mode === 'binary'} disabled={disabled || running || explaining} onClick={() => onModeChange('binary')}>Beyazlaşma</button>
       </fieldset>
       <p className="classification-mode-description">{mode === 'bhd' ? 'Sağlıklı, beyazlaşmış veya ölü.' : 'Sağlıklı veya beyazlaşmış; ölü sınıfını kapsamaz.'} Yalnızca mercan içeren görüntüler kullanın; model mercan varlığını doğrulamaz.</p>
       {result && (
@@ -52,6 +56,36 @@ export function ClassificationPanel({ state, mode, disabled, onAnalyze, onModeCh
               </div>
             ))}
           </div>
+        </div>
+      )}
+      {result && mode === 'bhd' && (
+        <div className="gradcam-panel">
+          <div className="gradcam-heading">
+            <div>
+              <h3>Modelin odaklandığı bölgeler</h3>
+              <p>Grad-CAM ile tahmini etkileyen görsel bölgeleri inceleyin.</p>
+            </div>
+            <button type="button" className="button button-quiet"
+              disabled={disabled || explaining}
+              onClick={explanation.phase === 'done' ? onHideExplanation : onExplain}
+              aria-expanded={explanation.phase === 'done'}>
+              {explaining ? 'Harita oluşturuluyor…' : explanation.phase === 'done' ? 'Haritayı gizle' : 'Odak haritasını göster'}
+            </button>
+          </div>
+          {explaining && <p role="status" className="classification-note">Odak haritası hazırlanıyor…</p>}
+          {explanation.phase === 'error' && <p role="alert" className="upload-error">{explanation.message}</p>}
+          {explanation.phase === 'done' && (
+            <figure className="gradcam-figure">
+              <img src={explanation.image.url} width={explanation.image.width} height={explanation.image.height}
+                alt={`Orijinal fotoğraf üzerinde ${labels[result.label]} tahmini için Grad-CAM odak haritası`} />
+              <figcaption>
+                <div className="gradcam-legend">
+                  <span>Düşük</span><span className="gradcam-scale" aria-hidden="true" /><span>Yüksek</span>
+                </div>
+                <p>Sıcak renkler, tahmin edilen sınıf için daha güçlü göreli aktivasyonu gösterir. Mercan sınırlarını veya hasar oranını ölçmez.</p>
+              </figcaption>
+            </figure>
+          )}
         </div>
       )}
       {running && <p role="status" className="classification-note">Orijinal görüntü analiz ediliyor. Bu işlem biraz sürebilir.</p>}

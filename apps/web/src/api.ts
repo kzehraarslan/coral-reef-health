@@ -2,6 +2,7 @@ import type { AdaptiveMetadata, ClassificationMode, ClassificationResult } from 
 import { MAX_PIXELS, MAX_UPLOAD_BYTES } from './state.ts';
 
 const messages: Record<string, string> = {
+  explanation_unavailable: 'Bu görüntü için anlamlı bir odak haritası oluşturulamadı.',
   classifier_unavailable: 'Mercan sınıflandırma modeli şu anda kullanılamıyor.',
   adaptive_unavailable: 'Adaptif model şu anda kullanılamıyor. Manuel modu seçebilir veya daha sonra yeniden deneyebilirsiniz.',
   busy: 'Başka bir işlem sürüyor. Biraz sonra yeniden deneyin.',
@@ -50,11 +51,12 @@ function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
 }
 
 export async function requestImage(
-  endpoint: 'prepare' | 'enhance' | 'enhance/adaptive',
+  endpoint: 'prepare' | 'enhance' | 'enhance/adaptive' | 'classify/bhd/gradcam',
   image: Blob,
   strength: number,
   signal: AbortSignal,
   fetcher: Fetcher = fetch,
+  expected?: ClassificationResult,
 ): Promise<ImageResponse> {
   if (image.size === 0) throw new ApiError('empty_upload');
   if (image.size > MAX_UPLOAD_BYTES) throw new ApiError('upload_limit');
@@ -69,7 +71,7 @@ export async function requestImage(
   const timer = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, 70_000);
+  }, endpoint === 'classify/bhd/gradcam' ? 105_000 : 70_000);
   try {
     let response: Response | undefined;
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -103,6 +105,12 @@ export async function requestImage(
       !response.headers.get('Content-Type')?.startsWith('image/png')
     )
       throw new ApiError('invalid_response');
+    if (endpoint === 'classify/bhd/gradcam' && (
+      expected?.model_id !== 'efficientnet_b3_bhd_raw_seed42_epoch6' ||
+      response.headers.get('X-Model-ID') !== expected.model_id ||
+      response.headers.get('X-Target-Class') !== expected.label ||
+      Math.max(width, height) > 768
+    )) throw new ApiError('invalid_response');
     let adaptive: AdaptiveMetadata | undefined;
     if (endpoint === 'enhance/adaptive') {
       const method = response.headers.get('X-Enhancement-Method');
@@ -120,7 +128,7 @@ export async function requestImage(
     if (!blob.size || blob.size > MAX_UPLOAD_BYTES) throw new ApiError('invalid_response');
     return adaptive ? { blob, width, height, adaptive } : { blob, width, height };
   } catch (error) {
-    if (timedOut) throw new ApiError('timeout');
+    if (timedOut) throw new ApiError(endpoint === 'classify/bhd/gradcam' ? 'classification_timeout' : 'timeout');
     if (signal.aborted || error instanceof ApiError) throw error;
     throw new ApiError('network');
   } finally {

@@ -81,7 +81,7 @@ function Photograph({
 }
 
 export default function App() {
-  const { state, upload, uploadSample, process, classify, setClassificationMode, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
+  const { state, upload, uploadSample, process, classify, explain, hideExplanation, setClassificationMode, setStrength, setEnhancementMode, reset, clear } = useWorkspace();
   const [view, setView] = useState<'welcome' | 'workspace'>('workspace');
   const [dragging, setDragging] = useState(false);
   const [mode, setMode] = useState<'side' | 'slider'>('side');
@@ -94,7 +94,7 @@ export default function App() {
   const dragDepth = useRef(0);
   const loading = state.phase === 'uploading';
   const busy = state.phase === 'processing';
-  const classifying = state.classification.phase === 'running';
+  const classifying = state.classification.phase === 'running' || state.explanation.phase === 'running';
   const classifierVisible = import.meta.env.VITE_PUBLIC_DEMO !== '1';
   const adaptive = state.enhancementMode === 'adaptive';
   const selectedMethod = state.result?.adaptive;
@@ -526,7 +526,7 @@ export default function App() {
                 </p>
               )}
               {classifierVisible && (
-                <ClassificationPanel state={state.classification} mode={state.classificationMode} onModeChange={setClassificationMode} disabled={busy} onAnalyze={() => void classify()} />
+                <ClassificationPanel explanation={state.explanation} onExplain={() => void explain()} onHideExplanation={hideExplanation} state={state.classification} mode={state.classificationMode} onModeChange={setClassificationMode} disabled={busy} onAnalyze={() => void classify()} />
               )}
               <div className="workspace-footnote">
                 <span>Çıktı PNG biçimindedir ve orijinal piksel boyutunu korur.</span>

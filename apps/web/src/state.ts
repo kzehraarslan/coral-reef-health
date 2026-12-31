@@ -23,6 +23,11 @@ export type ClassificationState =
   | { phase: 'done'; result: ClassificationResult }
   | { phase: 'error'; message: string };
 
+export type ExplanationState =
+  | { phase: 'idle' | 'running' }
+  | { phase: 'done'; image: ImageAsset }
+  | { phase: 'error'; message: string };
+
 export type EnhancementMode = 'manual' | 'adaptive';
 export type AdaptiveMetadata = { method: 'A05' | 'M2C'; predictedDelta: number };
 
@@ -44,6 +49,7 @@ export type WorkspaceState = {
   enhancementMode: EnhancementMode;
   error: string | null;
   classification: ClassificationState;
+  explanation: ExplanationState;
   classificationMode: ClassificationMode;
 };
 export const initialState: WorkspaceState = {
@@ -55,6 +61,7 @@ export const initialState: WorkspaceState = {
   enhancementMode: 'manual',
   error: null,
   classification: { phase: 'idle' },
+  explanation: { phase: 'idle' },
   classificationMode: 'bhd',
 };
 export type Action =
@@ -70,6 +77,10 @@ export type Action =
   | { type: 'classify'; id: number }
   | { type: 'classified'; id: number; result: ClassificationResult }
   | { type: 'classificationFailed'; id: number; message: string }
+  | { type: 'explain'; id: number }
+  | { type: 'explained'; id: number; image: ImageAsset }
+  | { type: 'explanationFailed'; id: number; message: string }
+  | { type: 'hideExplanation'; id: number }
   | { type: 'clear'; id: number };
 
 export function workspaceReducer(state: WorkspaceState, action: Action): WorkspaceState {
@@ -88,7 +99,7 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
       if (action.id !== state.requestId || state.phase !== 'uploading') return state;
       return { ...state, source: action.source, phase: 'ready', error: null };
     case 'process':
-      if (!state.source || state.classification.phase === 'running') return state;
+      if (!state.source || state.classification.phase === 'running' || state.explanation.phase === 'running') return state;
       return { ...state, requestId: action.id, result: null, phase: 'processing', error: null };
     case 'processed':
       if (action.id !== state.requestId || state.phase !== 'processing') return state;
@@ -97,17 +108,28 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
       if (action.id !== state.requestId) return state;
       return { ...state, result: null, phase: 'error', error: action.message };
     case 'classificationMode':
-      if (state.phase === 'processing' || state.phase === 'uploading' || state.classification.phase === 'running' || action.value === state.classificationMode) return state;
-      return { ...state, requestId: action.id, classificationMode: action.value, classification: { phase: 'idle' } };
+      if (state.phase === 'processing' || state.phase === 'uploading' || state.classification.phase === 'running' || state.explanation.phase === 'running' || action.value === state.classificationMode) return state;
+      return { ...state, requestId: action.id, classificationMode: action.value, classification: { phase: 'idle' }, explanation: { phase: 'idle' } };
     case 'classify':
-      if (!state.source || state.phase === 'processing' || state.classification.phase === 'running') return state;
-      return { ...state, requestId: action.id, classification: { phase: 'running' } };
+      if (!state.source || state.phase === 'processing' || state.classification.phase === 'running' || state.explanation.phase === 'running') return state;
+      return { ...state, requestId: action.id, classification: { phase: 'running' }, explanation: { phase: 'idle' } };
     case 'classified':
       if (action.id !== state.requestId || state.classification.phase !== 'running') return state;
       return { ...state, classification: { phase: 'done', result: action.result } };
     case 'classificationFailed':
       if (action.id !== state.requestId || state.classification.phase !== 'running') return state;
       return { ...state, classification: { phase: 'error', message: action.message } };
+    case 'explain':
+      if (!state.source || state.phase === 'processing' || state.classification.phase !== 'done' || state.classificationMode !== 'bhd' || state.explanation.phase === 'running') return state;
+      return { ...state, requestId: action.id, explanation: { phase: 'running' } };
+    case 'explained':
+      if (action.id !== state.requestId || state.explanation.phase !== 'running') return state;
+      return { ...state, explanation: { phase: 'done', image: action.image } };
+    case 'explanationFailed':
+      if (action.id !== state.requestId || state.explanation.phase !== 'running') return state;
+      return { ...state, explanation: { phase: 'error', message: action.message } };
+    case 'hideExplanation':
+      return { ...state, requestId: action.id, explanation: { phase: 'idle' } };
     case 'mode':
       if (action.value === state.enhancementMode) return state;
       return {
@@ -115,6 +137,7 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
         requestId: action.id,
         enhancementMode: action.value,
         result: null,
+        explanation: state.explanation.phase === 'running' ? { phase: 'idle' } : state.explanation,
         classification: state.classification.phase === 'running' ? { phase: 'idle' } : state.classification,
         phase: state.source ? 'changed' : 'empty',
         error: null,
@@ -127,6 +150,7 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
         requestId: action.id,
         strength: action.value,
         result: null,
+        explanation: state.explanation.phase === 'running' ? { phase: 'idle' } : state.explanation,
         classification: state.classification.phase === 'running' ? { phase: 'idle' } : state.classification,
         phase: state.source ? 'changed' : 'empty',
         error: null,
@@ -137,6 +161,7 @@ export function workspaceReducer(state: WorkspaceState, action: Action): Workspa
         requestId: action.id,
         strength: DEFAULT_STRENGTH,
         result: null,
+        explanation: state.explanation.phase === 'running' ? { phase: 'idle' } : state.explanation,
         classification: state.classification.phase === 'running' ? { phase: 'idle' } : state.classification,
         phase: state.source ? 'ready' : 'empty',
         error: null,
